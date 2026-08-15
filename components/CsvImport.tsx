@@ -13,7 +13,7 @@ export function CsvImport() {
 
   return (
     <div>
-      <p className="mb-4 text-paper-dim">
+      <p className="mb-4 text-ink-soft">
         Human-in-the-loop. No OCR. Vintage mistakes are how you sell the wrong year.
       </p>
       <textarea
@@ -23,7 +23,7 @@ export function CsvImport() {
       />
       <button
         type="button"
-        className="tap mt-3 w-full bg-paper text-center font-semibold text-ink"
+        className="tap mt-3 w-full bg-brand text-center font-semibold text-white"
         disabled={pending}
         onClick={() =>
           start(async () => {
@@ -34,7 +34,7 @@ export function CsvImport() {
       >
         Import rows
       </button>
-      {message ? <p className="mt-3 text-paper-dim">{message}</p> : null}
+      {message ? <p className="mt-3 text-ink-soft">{message}</p> : null}
     </div>
   );
 }

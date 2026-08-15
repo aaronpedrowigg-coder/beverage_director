@@ -12,7 +12,7 @@ export default async function PrintBriefPage() {
   const brief = buildBrief(loaded.catalog, session.venueName);
 
   return (
-    <main className="mx-auto max-w-xl bg-paper px-6 py-8 text-ink print:max-w-none">
+    <main className="mx-auto max-w-xl bg-card px-6 py-8 text-ink print:max-w-none">
       <ShiftBrief brief={brief} />
     </main>
   );

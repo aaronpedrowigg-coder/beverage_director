@@ -441,6 +441,32 @@ export function findReference(query: string): WineReference | null {
   );
 }
 
+/**
+ * The handful guests actually say most nights, in roughly the order a server
+ * hears them. The floor shows these and nothing else; the rest of the phrasebook
+ * is reachable by search, which keeps the first screen short.
+ */
+const COMMON_REFERENCE_IDS = [
+  "sancerre",
+  "marlborough-sav",
+  "pinot-grigio",
+  "oaked-chardonnay",
+  "prosecco",
+  "champagne",
+  "provence-rose",
+  "burgundy-red",
+  "chianti",
+  "rioja",
+  "malbec",
+  "barossa-shiraz",
+];
+
+export function commonReferences(): WineReference[] {
+  return COMMON_REFERENCE_IDS.map((id) => BY_ID.get(id)).filter(
+    (reference): reference is WineReference => Boolean(reference),
+  );
+}
+
 /** Grouped for the floor UI so a server scans a short column, not 30 buttons. */
 export function referencesByFamily(): { family: StyleFamily; items: WineReference[] }[] {
   const order: StyleFamily[] = [

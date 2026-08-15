@@ -12,43 +12,52 @@ export function FloorShell({
 }) {
   return (
     <div className="mx-auto min-h-dvh max-w-[430px] px-4 pb-10 pt-5">
-      <header className="mb-6 flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-amber">
-            {role === "manager" ? "Back office" : "Floor"}
-          </p>
-          <h1 className="font-display text-3xl leading-none">{venueName}</h1>
-        </div>
+      <header className="mb-4 flex items-baseline justify-between gap-3">
+        <h1 className="font-display text-2xl leading-none">{venueName}</h1>
         <form action={lockDevice}>
-          <button className="tap px-3 py-2 text-sm" type="submit">
+          <button
+            className="text-xs font-semibold uppercase tracking-wide text-ink-faint"
+            type="submit"
+          >
             Lock
           </button>
         </form>
       </header>
+      {/* The wine page covers pairing, so the old three-tap flow is no longer
+          worth a permanent slot. It still lives at /floor/food. */}
       {role === "floor" ? (
-        <nav className="mb-6 grid grid-cols-4 gap-2">
-          <Link className="tap px-2 text-center text-sm" href="/floor">
+        <nav className="mb-5 grid grid-cols-3 gap-2">
+          <Link className="tap min-h-0 px-2 py-2 text-center text-sm" href="/floor">
             Wine
           </Link>
-          <Link className="tap px-2 text-center text-sm" href="/floor/food">
-            3 taps
-          </Link>
-          <Link className="tap px-2 text-center text-sm" href="/floor/eighty-six">
+          <Link
+            className="tap min-h-0 px-2 py-2 text-center text-sm"
+            href="/floor/eighty-six"
+          >
             86
           </Link>
-          <Link className="tap px-2 text-center text-sm" href="/floor/brief">
+          <Link
+            className="tap min-h-0 px-2 py-2 text-center text-sm"
+            href="/floor/brief"
+          >
             Brief
           </Link>
         </nav>
       ) : (
-        <nav className="mb-6 grid grid-cols-3 gap-2">
-          <Link className="tap text-center text-sm" href="/manager">
+        <nav className="mb-5 grid grid-cols-3 gap-2">
+          <Link className="tap min-h-0 px-2 py-2 text-center text-sm" href="/manager">
             List
           </Link>
-          <Link className="tap text-center text-sm" href="/manager/pairings">
+          <Link
+            className="tap min-h-0 px-2 py-2 text-center text-sm"
+            href="/manager/pairings"
+          >
             Pairings
           </Link>
-          <Link className="tap text-center text-sm" href="/manager/import">
+          <Link
+            className="tap min-h-0 px-2 py-2 text-center text-sm"
+            href="/manager/import"
+          >
             Import
           </Link>
         </nav>

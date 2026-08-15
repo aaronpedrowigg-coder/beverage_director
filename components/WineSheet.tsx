@@ -1,59 +1,43 @@
 "use client";
 
 import { formatCents } from "@/lib/money";
-import { AXIS_LABEL } from "@/lib/style";
-import { STYLE_AXES } from "@/lib/types";
 import type { OutcomeResult, WineSheet as Sheet } from "@/lib/types";
 
 /**
- * One wine, all three answers, deliberately compact enough to read without
- * scrolling: taste, what it is similar to, and what it pairs with tonight.
+ * One wine, three answers: taste, what it is similar to, what it pairs with.
+ * Deliberately short enough to read without scrolling on a phone, which is the
+ * only place it gets read.
  */
 export function WineSheet({
   sheet,
   outcome,
   onMark,
   onPickSimilar,
-  onClose,
 }: {
   sheet: Sheet;
   outcome?: OutcomeResult;
   onMark?: (result: OutcomeResult) => void;
   onPickSimilar?: (offerId: string) => void;
-  onClose?: () => void;
 }) {
   const price = sheet.glassPriceCents
     ? `${formatCents(sheet.glassPriceCents)} gl · ${formatCents(sheet.bottlePriceCents)}`
     : formatCents(sheet.bottlePriceCents);
 
   return (
-    <article className="rounded-3xl border border-paper/10 bg-ink-50 p-4 shadow-floor">
+    <article className="rounded-2xl border border-line bg-card p-4 shadow-card">
       <header className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="font-display text-2xl leading-tight">{sheet.name}</h2>
-          <p className="mt-0.5 text-xs text-paper-dim">
-            {sheet.region} · {sheet.grapes.join(", ") || "blend"}
-            {sheet.binNumber ? ` · ${sheet.binNumber}` : ""}
-            {sheet.posItemId ? ` · POS ${sheet.posItemId}` : ""}
-          </p>
-        </div>
-        <div className="shrink-0 text-right">
-          <p className="font-semibold text-amber">{price}</p>
-          {onClose ? (
-            <button
-              type="button"
-              className="mt-1 text-xs uppercase tracking-wide text-paper-mute underline"
-              onClick={onClose}
-            >
-              Back
-            </button>
-          ) : null}
-        </div>
+        <h2 className="min-w-0 font-display text-2xl leading-tight">{sheet.name}</h2>
+        <p className="shrink-0 font-semibold text-brand">{price}</p>
       </header>
+      <p className="mt-0.5 text-xs text-ink-faint">
+        {sheet.region}
+        {sheet.binNumber ? ` · bin ${sheet.binNumber}` : ""}
+        {sheet.posItemId ? ` · ${sheet.posItemId}` : ""}
+      </p>
 
       {sheet.eightySixed ? (
-        <p className="mt-2 rounded-lg bg-crush/15 px-2 py-1 text-xs uppercase tracking-wide text-crush">
-          86 tonight — pour one of the similar wines instead
+        <p className="mt-2 rounded-lg bg-alert-soft px-2 py-1 text-xs font-semibold uppercase tracking-wide text-alert">
+          86 — pour one of the similar wines instead
         </p>
       ) : null}
 
@@ -61,51 +45,30 @@ export function WineSheet({
         <p className="text-lg leading-snug">
           {sheet.taste.words.map((word) => word.word).join(" · ")}
         </p>
-        <p className="mt-1 text-sm text-paper-dim">{sheet.taste.sellLine}</p>
-        <dl className="mt-2 grid grid-cols-3 gap-x-3 gap-y-1">
-          {STYLE_AXES.map((axis) => (
-            <div key={axis} className="flex items-center justify-between gap-1">
-              <dt className="text-[10px] uppercase tracking-wide text-paper-mute">
-                {AXIS_LABEL[axis]}
-              </dt>
-              <dd className="flex gap-[2px]">
-                {[0, 1, 2, 3].map((step) => (
-                  <span
-                    key={step}
-                    className={`h-[5px] w-[5px] rounded-full ${
-                      step < sheet.taste.axes[axis] ? "bg-amber" : "bg-paper/20"
-                    }`}
-                  />
-                ))}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <p className="mt-0.5 text-sm text-ink-soft">{sheet.taste.sellLine}</p>
       </Facet>
 
       <Facet label="Similar to">
         {sheet.similar.references.length > 0 ? (
           <p className="text-sm">
-            <span className="text-paper-mute">Drinks like </span>
-            {sheet.similar.references.join(", ")}
+            <span className="text-ink-faint">Drinks like </span>
+            {sheet.similar.references.slice(0, 2).join(", ")}
           </p>
         ) : (
-          <p className="text-sm text-paper-mute">
-            Nothing standard drinks like this. Say that — it is the selling point.
+          <p className="text-sm text-ink-faint">
+            Nothing standard drinks like this. Say so — that is the sell.
           </p>
         )}
-        <ul className="mt-1 space-y-1">
+        <ul className="mt-1 space-y-0.5">
           {sheet.similar.onList.map((row) => (
             <li key={row.offerId}>
               <button
                 type="button"
-                className="w-full text-left text-sm underline decoration-paper/30"
+                className="w-full text-left text-sm text-brand underline decoration-line"
                 onClick={() => onPickSimilar?.(row.offerId)}
               >
-                <span className={row.stretch ? "text-crush" : "text-paper"}>
-                  {row.name}
-                </span>
-                <span className="text-paper-mute"> — {row.because}</span>
+                {row.name}
+                <span className="text-ink-faint"> — {row.because}</span>
               </button>
             </li>
           ))}
@@ -113,9 +76,9 @@ export function WineSheet({
       </Facet>
 
       <Facet label="Pairs with">
-        <ul className="space-y-1">
+        <ul className="space-y-0.5">
           {sheet.pairs.length === 0 ? (
-            <li className="text-sm text-paper-mute">
+            <li className="text-sm text-ink-faint">
               Nothing on tonight&apos;s menu is a natural fit.
             </li>
           ) : (
@@ -123,11 +86,11 @@ export function WineSheet({
               <li key={`${pair.dishId}-${pair.source}`} className="text-sm">
                 <span className="font-semibold">{pair.dishName}</span>
                 {pair.source === "house" ? (
-                  <span className="ml-1 text-[10px] uppercase tracking-wide text-amber">
+                  <span className="ml-1 text-[10px] font-semibold uppercase tracking-wide text-sun">
                     house
                   </span>
                 ) : null}
-                <span className="text-paper-mute"> — {pair.because}</span>
+                <span className="text-ink-faint"> — {pair.because}</span>
               </li>
             ))
           )}
@@ -135,16 +98,22 @@ export function WineSheet({
       </Facet>
 
       {onMark ? (
-        <div className="mt-3 grid grid-cols-4 gap-2">
-          {(["sold", "declined", "eighty_sixed", "wrong"] as const).map((result) => (
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {(
+            [
+              ["sold", "Sold"],
+              ["declined", "No"],
+              ["eighty_sixed", "86"],
+            ] as const
+          ).map(([result, label]) => (
             <button
               key={result}
               type="button"
-              className="tap min-h-[44px] px-1 text-center text-[11px] uppercase tracking-wide"
+              className="tap min-h-[44px] px-1 text-center text-sm"
               data-on={outcome === result}
               onClick={() => onMark(result)}
             >
-              {result === "eighty_sixed" ? "86" : result}
+              {label}
             </button>
           ))}
         </div>
@@ -155,8 +124,10 @@ export function WineSheet({
 
 function Facet({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <section className="mt-3 border-t border-paper/10 pt-2">
-      <h3 className="text-[10px] uppercase tracking-[0.18em] text-amber">{label}</h3>
+    <section className="mt-3 border-t border-line pt-2">
+      <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-faint">
+        {label}
+      </h3>
       <div className="mt-1">{children}</div>
     </section>
   );

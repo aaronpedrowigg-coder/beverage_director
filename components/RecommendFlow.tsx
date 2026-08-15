@@ -150,7 +150,7 @@ export function RecommendFlow({ dishes }: { dishes: CatalogDish[] }) {
 
       <button
         type="button"
-        className="tap w-full bg-paper text-center text-xl font-semibold text-ink"
+        className="tap w-full bg-brand text-center text-xl font-semibold text-white"
         disabled={!ready || pending}
         onClick={go}
       >
@@ -158,27 +158,27 @@ export function RecommendFlow({ dishes }: { dishes: CatalogDish[] }) {
       </button>
 
       {error ? (
-        <p className="rounded-2xl border border-crush/40 bg-crush/10 px-4 py-3 text-crush">
+        <p className="rounded-2xl border border-alert/40 bg-alert-soft px-4 py-3 text-alert">
           {error}
         </p>
       ) : null}
 
       {shown.length > 0 ? (
         <section className="space-y-3">
-          <p className="text-sm uppercase tracking-[0.16em] text-paper-mute">
+          <p className="text-sm uppercase tracking-[0.16em] text-ink-faint">
             Say this. You decide. The model does not.
           </p>
           {shown.map((row) => (
             <article
               key={row.offer.id}
-              className="rounded-3xl border border-paper/10 bg-ink-50 p-4 shadow-floor"
+              className="rounded-3xl border border-line bg-card p-4 shadow-card"
             >
               <div className="mb-2 flex items-center justify-between gap-3">
-                <span className="text-xs uppercase tracking-[0.16em] text-amber">
+                <span className="text-xs uppercase tracking-[0.16em] text-brand">
                   {LABEL_COPY[row.label]}
                   {row.source === "house_pairing" ? " · house" : ""}
                 </span>
-                <span className="font-semibold text-amber">
+                <span className="font-semibold text-brand">
                   {formatCents(
                     offerPriceCents(
                       row.offer.glassPriceCents,
@@ -191,7 +191,7 @@ export function RecommendFlow({ dishes }: { dishes: CatalogDish[] }) {
               <h3 className="font-display text-2xl leading-tight">
                 {displayName(row.offer)}
               </h3>
-              <p className="mt-1 text-sm text-paper-dim">
+              <p className="mt-1 text-sm text-ink-soft">
                 {row.offer.sku.region} · {row.offer.binNumber ?? "no bin"}
               </p>
               <p className="mt-3 text-lg">{row.sellLine}</p>
@@ -219,7 +219,7 @@ export function RecommendFlow({ dishes }: { dishes: CatalogDish[] }) {
 function Step({ n, title }: { n: number; title: string }) {
   return (
     <h2 className="flex items-center gap-3 text-lg">
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-paper text-sm font-bold text-ink">
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-brand text-sm font-bold text-white">
         {n}
       </span>
       {title}
@@ -241,7 +241,7 @@ function Group({
   if (items.length === 0) return null;
   return (
     <div className="space-y-2">
-      <p className="text-xs uppercase tracking-[0.16em] text-paper-mute">{label}</p>
+      <p className="text-xs uppercase tracking-[0.16em] text-ink-faint">{label}</p>
       <div className="grid grid-cols-2 gap-2">
         {items.map((dish) => (
           <button

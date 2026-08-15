@@ -3,7 +3,7 @@
   "short_name": "On List",
   "start_url": "/floor",
   "display": "standalone",
-  "background_color": "#120c09",
-  "theme_color": "#120c09",
+  "background_color": "#f4f7fb",
+  "theme_color": "#f4f7fb",
   "orientation": "portrait"
 }

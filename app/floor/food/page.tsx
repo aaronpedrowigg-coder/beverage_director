@@ -10,7 +10,7 @@ export default async function FloorPage() {
   if (!session) {
     return (
       <main className="mx-auto min-h-dvh max-w-[430px] px-4 py-10">
-        <p className="text-xs uppercase tracking-[0.18em] text-amber">Floor</p>
+        <p className="text-xs uppercase tracking-[0.18em] text-brand">Floor</p>
         <h1 className="mb-8 font-display text-4xl">Unlock</h1>
         <PinPad role="floor" />
       </main>
