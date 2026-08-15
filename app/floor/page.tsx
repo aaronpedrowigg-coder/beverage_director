@@ -1,10 +1,14 @@
 import { redirect } from "next/navigation";
-import { RecommendFlow } from "@/components/RecommendFlow";
 import { FloorShell } from "@/components/FloorShell";
+import { FloorWineBrowser, type WineOption } from "@/components/FloorWineBrowser";
 import { PinPad } from "@/components/PinPad";
 import { getSession } from "@/lib/auth";
 import { loadPublishedCatalog } from "@/lib/catalog";
+import { displayName } from "@/lib/recommend";
 
+export const dynamic = "force-dynamic";
+
+/** The floor lands here: a wine, and the three questions asked about it. */
 export default async function FloorPage() {
   const session = await getSession();
   if (!session) {
@@ -27,9 +31,22 @@ export default async function FloorPage() {
     );
   }
 
+  // 86'd wines stay searchable by name on purpose: "they ordered this and it's
+  // gone, what's close" is the question that matters mid-service.
+  const wines: WineOption[] = loaded.catalog.offers
+    .map((offer) => ({
+      id: offer.id,
+      name: displayName(offer),
+      eightySixed: loaded.catalog.eightySixedOfferIds.has(offer.id),
+    }))
+    .sort((a, b) => {
+      if (a.eightySixed !== b.eightySixed) return a.eightySixed ? -1 : 1;
+      return a.name.localeCompare(b.name);
+    });
+
   return (
     <FloorShell venueName={session.venueName} role="floor">
-      <RecommendFlow dishes={loaded.catalog.dishes} />
+      <FloorWineBrowser dishes={loaded.catalog.dishes} wines={wines} />
     </FloorShell>
   );
 }

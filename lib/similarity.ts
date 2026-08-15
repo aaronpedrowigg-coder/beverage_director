@@ -1,5 +1,5 @@
 import { bandRange, offerPriceCents } from "./money";
-import { adjectiveById, deriveStyleProfile, styleLine } from "./style";
+import { deriveStyleProfile } from "./style";
 import { displayName } from "./recommend";
 import { STYLE_AXES } from "./types";
 import type {
@@ -314,83 +314,6 @@ export function findSimilar(
 }
 
 /**
- * Adjective search is a filter, not a distance: "show me the crunchy reds" has
- * a right answer set, and ordering inside it should follow house signals rather
- * than invented precision.
- */
-export function findByAdjective(
-  adjectiveId: string,
-  catalog: Catalog,
-  options: SimilarOptions,
-): SimilarResult {
-  const adjective = adjectiveById(adjectiveId);
-  if (!adjective) {
-    return {
-      ok: false,
-      target: null,
-      candidateIds: [],
-      reason: "Unknown style word.",
-    };
-  }
-
-  const candidates = candidatesFor(catalog, options);
-  const candidateIds = candidates.map((offer) => offer.id);
-
-  const hits = candidates
-    .map((offer) => ({ offer, profile: profileForOffer(offer) }))
-    .filter((row) => adjective.matches(row.profile));
-
-  const target: StyleTarget = {
-    id: `adjective:${adjective.id}`,
-    label: adjective.word,
-    origin: "adjective",
-    profile: {
-      family: "red",
-      axes: { weight: 0, acid: 0, tannin: 0, sweetness: 0, oak: 0, aroma: 0 },
-      production: [],
-      grapes: [],
-      region: "",
-      country: "",
-    },
-  };
-
-  if (hits.length === 0) {
-    return {
-      ok: false,
-      target,
-      candidateIds,
-      reason: `Nothing pourable is ${adjective.word} in that band. Try another word or widen the price.`,
-    };
-  }
-
-  const matches: SimilarMatch[] = hits
-    .sort((a, b) => {
-      const houseA = (a.offer.featured ? 2 : 0) + (a.offer.crowdPleaser ? 1 : 0);
-      const houseB = (b.offer.featured ? 2 : 0) + (b.offer.crowdPleaser ? 1 : 0);
-      return houseB - houseA || a.offer.id.localeCompare(b.offer.id);
-    })
-    .slice(0, options.limit ?? 3)
-    .map((row) => ({
-      offer: row.offer,
-      profile: row.profile,
-      distance: 0,
-      sameGrape: false,
-      sameRegion: false,
-      differences: [],
-      stretch: false,
-      headline: `${capitalise(adjective.word)} — ${adjective.gloss}. ${styleLine(row.profile)}.`,
-    }));
-
-  for (const match of matches) {
-    if (catalog.eightySixedOfferIds.has(match.offer.id)) {
-      throw new Error("Adjective search emitted an 86'd offer.");
-    }
-  }
-
-  return { ok: true, target, candidateIds, matches };
-}
-
-/**
  * What to pour instead when something goes 86. Same engine, framed for the
  * moment it actually gets used: a table already ordered the wine that just ran
  * out, and the format and price need to hold.
@@ -405,8 +328,4 @@ export function substitutesFor(
     priceBand: null,
     limit: 3,
   });
-}
-
-function capitalise(word: string): string {
-  return word.charAt(0).toUpperCase() + word.slice(1);
 }

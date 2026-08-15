@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { REFERENCE_CASES } from "./fixtures/reference-cases";
 import { testCatalog } from "./fixtures/test-catalog";
 import { bandRange, offerPriceCents } from "./money";
+import { offersByTaste } from "./sheet";
 import {
-  findByAdjective,
   findSimilar,
   offerTarget,
   styleDistance,
@@ -323,59 +323,34 @@ describe("food pairing is an option, not the door", () => {
   });
 });
 
-describe("adjective search", () => {
+describe("taste search", () => {
   it("only returns wines the adjective honestly describes", () => {
-    const result = findByAdjective("grippy", catalog, {
-      format: null,
-      priceBand: null,
-      limit: 10,
-    });
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    for (const row of result.matches) {
-      expect(row.profile.axes.tannin).toBeGreaterThanOrEqual(3);
+    const offers = offersByTaste(catalog, "grippy");
+    expect(offers.length).toBeGreaterThan(0);
+    for (const offer of offers) {
+      expect(deriveStyleProfile(offer.sku).axes.tannin).toBeGreaterThanOrEqual(3);
     }
   });
 
   it("finds the skin-contact wine under funky", () => {
-    const result = findByAdjective("funky", catalog, {
-      format: null,
-      priceBand: null,
-      limit: 10,
-    });
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.matches.map((row) => row.offer.id)).toContain("offer-skin");
+    const offers = offersByTaste(catalog, "funky");
+    expect(offers.map((offer) => offer.id)).toContain("offer-skin");
   });
 
   it("never returns an 86'd wine", () => {
-    for (const id of ["bold", "juicy", "crisp", "grippy", "plush"]) {
-      const result = findByAdjective(id, catalog, {
-        format: null,
-        priceBand: null,
-        limit: 10,
-      });
-      if (!result.ok) continue;
-      expect(result.matches.map((row) => row.offer.id)).not.toContain("offer-shiraz-86");
+    for (const word of ["bold", "juicy", "crisp", "grippy", "plush", "sweet", "funky"]) {
+      const offers = offersByTaste(catalog, word);
+      expect(offers.map((offer) => offer.id)).not.toContain("offer-shiraz-86");
     }
   });
 
-  it("reports a miss rather than stretching the word", () => {
-    const result = findByAdjective("off-dry", catalog, {
-      format: "glass",
-      priceBand: "glass_20",
-    });
-    if (!result.ok) {
-      expect(result.reason).toMatch(/Nothing pourable/i);
-    }
+  it("returns nothing rather than stretching an unknown word", () => {
+    expect(offersByTaste(catalog, "quaffable")).toEqual([]);
   });
 
-  it("refuses an unknown style word", () => {
-    const result = findByAdjective("quaffable", catalog, {
-      format: null,
-      priceBand: null,
-    });
-    expect(result.ok).toBe(false);
+  it("leads with the house signal so a featured wine is offered first", () => {
+    const offers = offersByTaste(catalog, "crisp");
+    expect(offers[0]?.id).toBe("offer-house-white");
   });
 });
 

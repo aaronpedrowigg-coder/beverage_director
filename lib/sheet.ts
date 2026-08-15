@@ -1,11 +1,12 @@
-import { dishesFor } from "./pairing";
+import { dishesFor, pairDish } from "./pairing";
 import { REFERENCES, referenceProfile } from "./references";
 import { displayName } from "./recommend";
 import { findSimilar, offerTarget, styleDistance } from "./similarity";
-import { adjectivesFor, deriveStyleProfile, styleLine } from "./style";
+import { adjectiveById, adjectivesFor, deriveStyleProfile, styleLine } from "./style";
 import type {
   Catalog,
   CatalogOffer,
+  StyleTarget,
   WineSheet,
 } from "./types";
 
@@ -130,4 +131,92 @@ export function sheetsFor(
   catalog: Catalog,
 ): WineSheet[] {
   return offers.map((offer) => buildWineSheet(offer, catalog));
+}
+
+function pourable(catalog: Catalog): CatalogOffer[] {
+  return catalog.offers.filter(
+    (offer) => !catalog.eightySixedOfferIds.has(offer.id),
+  );
+}
+
+function houseSignal(offer: CatalogOffer): number {
+  return (offer.featured ? 2 : 0) + (offer.crowdPleaser ? 1 : 0);
+}
+
+/** Direction one: they described a taste. */
+export function offersByTaste(catalog: Catalog, adjectiveId: string): CatalogOffer[] {
+  const adjective = adjectiveById(adjectiveId);
+  if (!adjective) return [];
+  return pourable(catalog)
+    .filter((offer) => adjective.matches(deriveStyleProfile(offer.sku)))
+    .sort(
+      (a, b) => houseSignal(b) - houseSignal(a) || a.id.localeCompare(b.id),
+    );
+}
+
+/** Direction two: they named a wine, on our list or off it. */
+export function offersBySimilarity(
+  catalog: Catalog,
+  target: StyleTarget,
+  limit = 4,
+): CatalogOffer[] {
+  const result = findSimilar(target, catalog, {
+    format: null,
+    priceBand: null,
+    limit,
+  });
+  return result.ok ? result.matches.map((match) => match.offer) : [];
+}
+
+/**
+ * Direction three: they are eating something. House pairings lead, then wines
+ * the engine can justify, so a dish always has an answer.
+ */
+export function offersByDish(catalog: Catalog, dishId: string): CatalogOffer[] {
+  const dish = catalog.dishes.find((item) => item.id === dishId);
+  if (!dish) return [];
+
+  const live = pourable(catalog);
+  const byId = new Map(live.map((offer) => [offer.id, offer]));
+
+  const house = catalog.pairings
+    .filter((pairing) => pairing.dishId === dishId && byId.has(pairing.offerId))
+    .sort((a, b) => a.priority - b.priority)
+    .map((pairing) => byId.get(pairing.offerId)!);
+
+  const housed = new Set(house.map((offer) => offer.id));
+
+  const derived = live
+    .filter((offer) => !housed.has(offer.id))
+    .map((offer) => ({
+      offer,
+      reason: pairDish(deriveStyleProfile(offer.sku), dish),
+    }))
+    .filter((row) => row.reason !== null)
+    .sort(
+      (a, b) =>
+        b.reason!.score - a.reason!.score ||
+        houseSignal(b.offer) - houseSignal(a.offer) ||
+        a.offer.id.localeCompare(b.offer.id),
+    )
+    .map((row) => row.offer);
+
+  return [...house, ...derived];
+}
+
+/** Looking a specific bottle up by name, which is what staff do most. */
+export function offersByName(catalog: Catalog, query: string): CatalogOffer[] {
+  const needle = query.trim().toLowerCase();
+  const all = [...catalog.offers].sort((a, b) => {
+    // Anything 86'd first: needing a stand-in is the urgent version of this.
+    const goneA = catalog.eightySixedOfferIds.has(a.id) ? 0 : 1;
+    const goneB = catalog.eightySixedOfferIds.has(b.id) ? 0 : 1;
+    if (goneA !== goneB) return goneA - goneB;
+    return displayName(a).localeCompare(displayName(b));
+  });
+  if (!needle) return all;
+  return all.filter((offer) => {
+    const haystack = `${displayName(offer)} ${offer.sku.region} ${offer.sku.grapes.join(" ")}`;
+    return haystack.toLowerCase().includes(needle);
+  });
 }

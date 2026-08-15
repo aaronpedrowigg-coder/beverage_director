@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { demoVenue } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { demoVenue, getSession } from "@/lib/auth";
 import { isDatabaseUninitialized } from "@/lib/db";
 
 type Venue = Awaited<ReturnType<typeof demoVenue>>;
@@ -20,6 +21,11 @@ export default async function HomePage() {
   }
 
   if (setupNeeded) return <SetupNeeded />;
+
+  // An unlocked device goes straight to the wine page. A server opening the app
+  // mid-service wants the wine in their hand, not a menu of menus.
+  const session = await getSession();
+  if (session) redirect(session.role === "manager" ? "/manager" : "/floor");
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-between px-5 py-10">

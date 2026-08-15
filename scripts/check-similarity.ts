@@ -5,7 +5,8 @@
 import { loadPublishedCatalog } from "../lib/catalog";
 import { prisma } from "../lib/db";
 import { displayName } from "../lib/recommend";
-import { findByAdjective, findSimilar, offerTarget, substitutesFor } from "../lib/similarity";
+import { findSimilar, offerTarget, substitutesFor } from "../lib/similarity";
+import { offersByTaste } from "../lib/sheet";
 import { findReference, referenceTarget } from "../lib/references";
 import { adjectivesFor, deriveStyleProfile, styleLine } from "../lib/style";
 import { formatCents } from "../lib/money";
@@ -85,19 +86,11 @@ async function main() {
     console.log("");
   }
 
-  console.log("\n### 3. Adjective search\n");
-  for (const word of ["crunchy", "grippy", "plush", "taut", "creamy", "funky", "bold", "off-dry"]) {
-    const result = findByAdjective(word, catalog, {
-      format: null,
-      priceBand: null,
-      limit: 3,
-    });
-    if (!result.ok) {
-      console.log(`${word}: ${result.reason}`);
-      continue;
-    }
+  console.log("\n### 3. Taste search\n");
+  for (const word of ["crunchy", "grippy", "plush", "taut", "creamy", "funky", "bold", "sweet", "off-dry"]) {
+    const offers = offersByTaste(catalog, word).slice(0, 3);
     console.log(
-      `${word}: ${result.matches.map((row) => displayName(row.offer)).join(" | ")}`,
+      `${word}: ${offers.length ? offers.map((offer) => displayName(offer)).join(" | ") : "(nothing pourable)"}`,
     );
   }
 
