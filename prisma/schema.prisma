@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  venues    Venue[]
+}
+
+model Venue {
+  id              String   @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name            String
+  city            String
+  timezone        String   @default("Australia/Melbourne")
+  floorPinHash    String
+  managerPinHash  String
+  createdAt       DateTime @default(now())
+
+  lists            WineList[]
+  dishes           Dish[]
+  availability     AvailabilityEvent[]
+  recommendations  RecommendationEvent[]
+
+  @@index([organizationId])
+}
+
+model WineList {
+  id          String    @id @default(cuid())
+  venueId     String
+  venue       Venue     @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  version     Int
+  status      String
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  offers      Offer[]
+
+  @@unique([venueId, version])
+}
+
+/// Producer + cuvée + vintage + format + importer. The 2021 and 2022 are different rows.
+model Sku {
+  id        String  @id @default(cuid())
+  producer  String
+  cuvee     String
+  vintage   String
+  format    String  @default("bottle_750")
+  color     String
+  region    String
+  country   String
+  grapes    String
+  styleTags String
+  abvTenths Int?
+  importer  String?
+  vegan     String  @default("unknown")
+  organic   String  @default("unknown")
+  offers    Offer[]
+}
+
+/// A SKU on a published venue list, with sellable prices. Cost never lives here.
+model Offer {
+  id               String  @id @default(cuid())
+  listId           String
+  list             WineList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  skuId            String
+  sku              Sku     @relation(fields: [skuId], references: [id], onDelete: Restrict)
+  binNumber        String?
+  section          String
+  glassPriceCents  Int?
+  bottlePriceCents Int
+  posItemId        String?
+  featured         Boolean @default(false)
+  pushReason       String?
+  sellLine         String
+  crowdPleaser     Boolean @default(false)
+  pairings         HousePairing[]
+  availability     AvailabilityEvent[]
+  outcomes         Outcome[]
+
+  @@index([listId])
+  @@index([skuId])
+}
+
+model Dish {
+  id         String  @id @default(cuid())
+  venueId    String
+  venue      Venue   @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  name       String
+  course     String
+  active     Boolean @default(true)
+  styleHints String
+  sortOrder  Int     @default(0)
+  pairings   HousePairing[]
+
+  @@index([venueId, active])
+}
+
+model HousePairing {
+  id        String @id @default(cuid())
+  dishId    String
+  dish      Dish   @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  offerId   String
+  offer     Offer  @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  priority  Int
+  sellLine  String
+
+  @@unique([dishId, offerId])
+}
+
+/// Append-only. Current 86 state is a projection of the latest event per offer.
+model AvailabilityEvent {
+  id        String   @id @default(cuid())
+  venueId   String
+  venue     Venue    @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  offerId   String
+  offer     Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  type      String
+  quantity  Int?
+  note      String?
+  createdBy String
+  createdAt DateTime @default(now())
+
+  @@index([venueId, offerId, createdAt])
+}
+
+model RecommendationEvent {
+  id           String   @id @default(cuid())
+  venueId      String
+  venue        Venue    @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  dishId       String?
+  priceBand    String
+  format       String
+  justPick     Boolean
+  candidateIds String
+  shownIds     String
+  labels       String
+  createdAt    DateTime @default(now())
+  outcomes     Outcome[]
+
+  @@index([venueId, createdAt])
+}
+
+model Outcome {
+  id               String   @id @default(cuid())
+  recommendationId String
+  recommendation   RecommendationEvent @relation(fields: [recommendationId], references: [id], onDelete: Cascade)
+  offerId          String
+  offer            Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  result           String
+  createdAt        DateTime @default(now())
+}
