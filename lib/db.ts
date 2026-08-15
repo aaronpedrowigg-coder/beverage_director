@@ -11,3 +11,11 @@ export const prisma =
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
 }
+
+// P1003: database file absent. P2021/P2022: schema never pushed.
+const UNINITIALIZED_CODES = new Set(["P1003", "P2021", "P2022"]);
+
+export function isDatabaseUninitialized(error: unknown): boolean {
+  const code = (error as { code?: unknown } | null)?.code;
+  return typeof code === "string" && UNINITIALIZED_CODES.has(code);
+}
