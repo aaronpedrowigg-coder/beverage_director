@@ -38,6 +38,9 @@ export default async function FloorPage() {
       id: offer.id,
       name: displayName(offer),
       eightySixed: loaded.catalog.eightySixedOfferIds.has(offer.id),
+      search: [displayName(offer), offer.sku.region, ...offer.sku.grapes]
+        .join(" ")
+        .toLowerCase(),
     }))
     .sort((a, b) => {
       if (a.eightySixed !== b.eightySixed) return a.eightySixed ? -1 : 1;

@@ -12,7 +12,13 @@ import type {
   WineSheet as Sheet,
 } from "@/lib/types";
 
-export type WineOption = { id: string; name: string; eightySixed: boolean };
+export type WineOption = {
+  id: string;
+  name: string;
+  eightySixed: boolean;
+  /** Name, region and grapes, lowercased, so "loire" or "syrah" find the bottle. */
+  search: string;
+};
 
 type Door = "taste" | "similar" | "pairs";
 
@@ -52,9 +58,7 @@ export function FloorWineBrowser({
     const needle = search.trim().toLowerCase();
     if (!needle) return null;
     return {
-      ours: wines
-        .filter((wine) => wine.name.toLowerCase().includes(needle))
-        .slice(0, 5),
+      ours: wines.filter((wine) => wine.search.includes(needle)).slice(0, 5),
       named: REFERENCES.filter(
         (reference) =>
           reference.label.toLowerCase().includes(needle) ||
