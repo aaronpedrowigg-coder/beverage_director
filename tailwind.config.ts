@@ -9,30 +9,41 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        /** Page background and card surfaces. */
+        canvas: "#f4f7fb",
+        card: "#ffffff",
+        line: "#dfe6f0",
+
+        /** Text, darkest to lightest. */
         ink: {
-          DEFAULT: "#120c09",
-          50: "#1c1410",
-          100: "#261b16",
-          200: "#35241c",
+          DEFAULT: "#16283d",
+          soft: "#54657c",
+          faint: "#8c9bad",
         },
-        paper: {
-          DEFAULT: "#f6edd8",
-          dim: "#cbbfa6",
-          mute: "#8f836f",
+
+        /** The one accent that means "tap this" or "this matters". */
+        brand: {
+          DEFAULT: "#2563eb",
+          soft: "#e7efff",
         },
-        amber: {
-          DEFAULT: "#e8a54b",
-          dim: "#b47a28",
+
+        /** Reserved for the house's own words. */
+        sun: {
+          DEFAULT: "#e0a300",
+          soft: "#fff4d1",
         },
-        crush: "#e85d4c",
-        leaf: "#7dba7a",
+
+        alert: {
+          DEFAULT: "#d0453f",
+          soft: "#fdeceb",
+        },
       },
       fontFamily: {
         display: ["var(--font-display)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        floor: "0 18px 40px rgba(0,0,0,0.45)",
+        card: "0 1px 2px rgba(22,40,61,0.06), 0 8px 24px rgba(22,40,61,0.06)",
       },
     },
   },

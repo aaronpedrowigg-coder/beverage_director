@@ -44,13 +44,13 @@ export function PinPad({ role }: { role: "floor" | "manager" }) {
         {[0, 1, 2, 3].map((index) => (
           <span
             key={index}
-            className={`h-3.5 w-3.5 rounded-full border border-paper ${
-              pin.length > index ? "bg-paper" : "bg-transparent"
+            className={`h-3.5 w-3.5 rounded-full border border-brand ${
+              pin.length > index ? "bg-brand" : "bg-transparent"
             }`}
           />
         ))}
       </div>
-      {error ? <p className="text-center text-crush">{error}</p> : null}
+      {error ? <p className="text-center text-alert">{error}</p> : null}
       <div className="grid grid-cols-3 gap-3">
         {KEYS.map((key) => (
           <button
@@ -64,7 +64,7 @@ export function PinPad({ role }: { role: "floor" | "manager" }) {
           </button>
         ))}
       </div>
-      <p className="text-center text-sm text-paper-mute">
+      <p className="text-center text-sm text-ink-faint">
         Shared device. PIN dies when you lock.
       </p>
     </div>

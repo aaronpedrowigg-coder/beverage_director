@@ -12,7 +12,7 @@ export default async function EightySixPage() {
 
   return (
     <FloorShell venueName={session.venueName} role="floor">
-      <p className="mb-4 text-paper-dim">
+      <p className="mb-4 text-ink-soft">
         One thumb. Instant. If it is gone, it cannot be recommended.
       </p>
       <EightySixBoard

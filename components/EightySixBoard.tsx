@@ -24,7 +24,7 @@ export function EightySixBoard({
       <section className="space-y-3">
         <h2 className="font-display text-2xl">86 now</h2>
         {dead.length === 0 ? (
-          <p className="text-paper-dim">Nothing 86&apos;d. Keep it that way.</p>
+          <p className="text-ink-soft">Nothing 86&apos;d. Keep it that way.</p>
         ) : (
           dead.map((offer) => (
             <Row
@@ -65,10 +65,10 @@ function Row({
   onClick: () => void;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-paper/10 bg-ink-50 p-3">
+    <div className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3">
       <div className="min-w-0 flex-1">
         <p className="font-display text-xl leading-tight">{displayName(offer)}</p>
-        <p className="text-sm text-paper-dim">
+        <p className="text-sm text-ink-soft">
           {offer.binNumber ?? "—"} · {offer.section}
           {offer.glassPriceCents ? ` · ${formatCents(offer.glassPriceCents)} gl` : ""}
           {` · ${formatCents(offer.bottlePriceCents)} bt`}
@@ -76,7 +76,7 @@ function Row({
       </div>
       <button
         type="button"
-        className={`tap min-h-[48px] px-3 text-sm ${gone ? "" : "bg-crush text-paper"}`}
+        className={`tap min-h-[48px] px-3 text-sm ${gone ? "" : "bg-alert text-ink"}`}
         disabled={pending}
         onClick={onClick}
       >

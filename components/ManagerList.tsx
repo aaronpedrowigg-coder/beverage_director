@@ -31,20 +31,20 @@ export function ManagerList({
         onChange={(event) => setQuery(event.target.value)}
       />
       {filtered.map((offer) => (
-        <article key={offer.id} className="space-y-3 rounded-3xl border border-paper/10 bg-ink-50 p-4">
+        <article key={offer.id} className="space-y-3 rounded-3xl border border-line bg-card p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="font-display text-2xl leading-tight">{displayName(offer)}</p>
-              <p className="text-sm text-paper-dim">
+              <p className="text-sm text-ink-soft">
                 {offer.section} · bin {offer.binNumber ?? "—"} · POS {offer.posItemId ?? "unmapped"}
               </p>
-              <p className="text-amber">
+              <p className="text-brand">
                 {offer.glassPriceCents ? `${formatCents(offer.glassPriceCents)} gl · ` : "no glass · "}
                 {formatCents(offer.bottlePriceCents)} bt
               </p>
             </div>
             {gone.has(offer.id) ? (
-              <span className="text-sm text-crush">86</span>
+              <span className="text-sm text-alert">86</span>
             ) : null}
           </div>
           <SellLineEditor offerId={offer.id} initial={offer.sellLine} />
@@ -102,7 +102,7 @@ function SellLineEditor({ offerId, initial }: { offerId: string; initial: string
       >
         Save sell line
       </button>
-      {message ? <p className="text-sm text-paper-mute">{message}</p> : null}
+      {message ? <p className="text-sm text-ink-faint">{message}</p> : null}
     </div>
   );
 }
