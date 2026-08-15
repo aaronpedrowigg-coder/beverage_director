@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: #120c09;
+  color: #f6edd8;
+}
+
+body {
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: #e8a54b;
+  color: #120c09;
+}
+
+.tap {
+  min-height: 56px;
+  border-radius: 18px;
+  border: 1px solid rgba(246, 237, 216, 0.14);
+  background: #1c1410;
+  color: #f6edd8;
+  padding: 0.85rem 1rem;
+  text-align: left;
+  transition: transform 80ms ease, background 80ms ease;
+}
+
+.tap:active {
+  transform: scale(0.98);
+}
+
+.tap[data-on="true"] {
+  background: #f6edd8;
+  color: #120c09;
+  border-color: #f6edd8;
+}
+
+.tap:disabled {
+  opacity: 0.4;
+}
+
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+}

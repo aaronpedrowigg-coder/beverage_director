@@ -1,0 +1,9 @@
+{
+  "name": "On List",
+  "short_name": "On List",
+  "start_url": "/floor",
+  "display": "standalone",
+  "background_color": "#120c09",
+  "theme_color": "#120c09",
+  "orientation": "portrait"
+}
