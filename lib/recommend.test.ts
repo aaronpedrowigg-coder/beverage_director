@@ -66,6 +66,17 @@ describe("ID-constrained recommender", () => {
     }
   });
 
+  it("puts the higher-priority house pairing first when two are pourable", () => {
+    const result = recommend(
+      { dishId: "dish-sirloin", justPick: false, format: "bottle", priceBand: "bottle_80" },
+      catalog,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.shown[0]?.offer.id).toBe("offer-chianti");
+    expect(result.shown.map((row) => row.offer.id)).toContain("offer-wrong-vintage");
+  });
+
   it("ranks a live house pairing first when it is still pourable", () => {
     const result = recommend(
       { dishId: "dish-sirloin", justPick: false, format: "bottle", priceBand: "bottle_80" },

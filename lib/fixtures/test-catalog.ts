@@ -243,6 +243,7 @@ export function testCatalog(overrides?: Partial<Catalog>): Catalog {
       { dishId: "dish-oysters", offerId: "offer-menetou", priority: 1, sellLine: "House pick with oysters. Cold, citrus, done." },
       { dishId: "dish-oysters", offerId: "offer-shiraz-86", priority: 2, sellLine: "Illegal pairing. This wine is 86." },
       { dishId: "dish-sirloin", offerId: "offer-chianti", priority: 1, sellLine: "Steak. Chianti. That's the card." },
+      { dishId: "dish-sirloin", offerId: "offer-wrong-vintage", priority: 2, sellLine: "Only if they refuse red." },
       { dishId: "dish-duck", offerId: "offer-barolo", priority: 1, sellLine: "Duck and nebbiolo. That's the house call." },
       { dishId: "dish-pork", offerId: "offer-grenache", priority: 1, sellLine: "Grenache with the chilli pork. Fruit, not fire." },
       { dishId: "dish-tart", offerId: "offer-dessert", priority: 1, sellLine: "The sticky with the tart. Don't overthink it." },

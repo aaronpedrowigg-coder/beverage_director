@@ -267,7 +267,16 @@ function labelPicks(picked: Scored[], input: RecommendInput): RankedOffer[] {
     if (nextSpend !== -1) result.push(assign(nextSpend, "spend"));
   }
 
-  return result;
+  const housePriority = (id: string) =>
+    picked.find((row) => row.offer.id === id)?.pairing?.priority ?? 99;
+
+  return result.sort((a, b) => {
+    const aHouse = a.source === "house_pairing" ? 1 : 0;
+    const bHouse = b.source === "house_pairing" ? 1 : 0;
+    if (aHouse !== bHouse) return bHouse - aHouse;
+    if (aHouse && bHouse) return housePriority(a.offer.id) - housePriority(b.offer.id);
+    return 0;
+  });
 }
 
 function indexOfInteresting(picked: Scored[]): number {
