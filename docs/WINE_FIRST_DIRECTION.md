@@ -204,9 +204,10 @@ standing in for unspecified format and price, and the target encoded into `label
 outcome buttons working without a migration, but the eval trail deserves its own column or table so
 "what did guests actually name, and did we sell it" is a real query.
 
-**Substitutes on the 86 board.** `substitutesFor()` exists and is tested, but the 86 screen does not
-call it yet. This is the cheapest remaining win: the moment a wine is marked 86 is exactly when
-someone needs the stand-in.
+**Substitutes on the 86 board.** `substitutesFor()` exists and is tested, and the "Ours" tab lists
+86'd wines first so a server can already ask "they ordered the Poulsard and it's gone, what do I pour
+instead". The 86 screen itself does not offer the stand-in inline yet, which is the cheapest
+remaining win: the moment a wine is marked 86 is exactly when someone needs it.
 
 ---
 

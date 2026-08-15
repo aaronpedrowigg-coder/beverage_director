@@ -29,13 +29,16 @@ export default async function WineFirstPage() {
     );
   }
 
-  const pourable = loaded.catalog.offers.filter(
-    (offer) => !loaded.catalog.eightySixedOfferIds.has(offer.id),
-  );
-
+  // 86'd wines stay selectable as a comparison target on purpose: "they ordered
+  // the Poulsard and it's gone, what do I pour instead" is the whole point. The
+  // engine still refuses to return an 86 as an answer.
   return (
     <FloorShell venueName={session.venueName} role="floor">
-      <WineFirstFlow offers={pourable} dishes={loaded.catalog.dishes} />
+      <WineFirstFlow
+        offers={loaded.catalog.offers}
+        eightySixedIds={[...loaded.catalog.eightySixedOfferIds]}
+        dishes={loaded.catalog.dishes}
+      />
     </FloorShell>
   );
 }

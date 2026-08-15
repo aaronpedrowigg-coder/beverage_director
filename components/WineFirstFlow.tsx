@@ -31,11 +31,14 @@ const FAMILY_COPY: Record<StyleFamily, string> = {
 
 export function WineFirstFlow({
   offers,
+  eightySixedIds,
   dishes,
 }: {
   offers: CatalogOffer[];
+  eightySixedIds: string[];
   dishes: CatalogDish[];
 }) {
+  const eightySixed = useMemo(() => new Set(eightySixedIds), [eightySixedIds]);
   const [mode, setMode] = useState<Mode>("named");
   const [target, setTarget] = useState<TargetRef | null>(null);
   const [targetLabel, setTargetLabel] = useState<string>("");
@@ -69,14 +72,19 @@ export function WineFirstFlow({
 
   const ourHits = useMemo(() => {
     const needle = ourQuery.trim().toLowerCase();
-    const sorted = [...offers].sort((a, b) =>
-      displayName(a).localeCompare(displayName(b)),
-    );
+    // 86'd wines float to the top: needing a stand-in is the urgent version of
+    // this question, and the one a server is asking mid-service.
+    const sorted = [...offers].sort((a, b) => {
+      const goneA = eightySixed.has(a.id) ? 0 : 1;
+      const goneB = eightySixed.has(b.id) ? 0 : 1;
+      if (goneA !== goneB) return goneA - goneB;
+      return displayName(a).localeCompare(displayName(b));
+    });
     if (!needle) return sorted.slice(0, 8);
     return sorted
       .filter((offer) => displayName(offer).toLowerCase().includes(needle))
       .slice(0, 8);
-  }, [offers, ourQuery]);
+  }, [offers, ourQuery, eightySixed]);
 
   function choose(next: TargetRef, label: string) {
     setTarget(next);
@@ -245,6 +253,7 @@ export function WineFirstFlow({
           <Step title="Which of ours are they asking about?" />
           <p className="text-sm text-paper-mute">
             For learning the list, or for finding a stand-in when one goes 86.
+            Anything 86&apos;d is listed first.
           </p>
           <input
             className="tap w-full"
@@ -263,7 +272,14 @@ export function WineFirstFlow({
                   choose({ kind: "offer", id: offer.id }, displayName(offer))
                 }
               >
-                <span className="font-semibold">{displayName(offer)}</span>
+                <span className="font-semibold">
+                  {eightySixed.has(offer.id) ? (
+                    <span className="mr-2 rounded bg-crush/20 px-1.5 py-0.5 text-xs uppercase tracking-wide text-crush">
+                      86
+                    </span>
+                  ) : null}
+                  {displayName(offer)}
+                </span>
                 <span className="mt-1 block text-paper-mute">
                   {offer.sku.region} · {offer.binNumber ?? "no bin"}
                 </span>
