@@ -26,14 +26,17 @@ export function FloorShell({
         </form>
       </header>
       {role === "floor" ? (
-        <nav className="mb-6 grid grid-cols-3 gap-2">
-          <Link className="tap text-center text-sm" href="/floor">
-            Rec
+        <nav className="mb-6 grid grid-cols-4 gap-2">
+          <Link className="tap px-2 text-center text-sm" href="/floor/like">
+            Wine
           </Link>
-          <Link className="tap text-center text-sm" href="/floor/eighty-six">
+          <Link className="tap px-2 text-center text-sm" href="/floor">
+            Food
+          </Link>
+          <Link className="tap px-2 text-center text-sm" href="/floor/eighty-six">
             86
           </Link>
-          <Link className="tap text-center text-sm" href="/floor/brief">
+          <Link className="tap px-2 text-center text-sm" href="/floor/brief">
             Brief
           </Link>
         </nav>
