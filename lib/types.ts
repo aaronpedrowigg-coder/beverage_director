@@ -174,6 +174,48 @@ export type SimilarResult = {
   reason: string;
 };
 
+/**
+ * The three things the floor is asked about a wine, assembled together because
+ * a server at a table gets asked all three in the same breath. See lib/sheet.ts.
+ */
+export type WineSheet = {
+  offerId: string;
+  name: string;
+  producer: string;
+  region: string;
+  country: string;
+  grapes: string[];
+  binNumber: string | null;
+  posItemId: string | null;
+  glassPriceCents: number | null;
+  bottlePriceCents: number;
+  eightySixed: boolean;
+
+  /** What it tastes like. */
+  taste: {
+    family: StyleFamily;
+    axes: StyleAxes;
+    production: string[];
+    line: string;
+    words: { word: string; gloss: string }[];
+    sellLine: string;
+  };
+
+  /** What it is similar to, on our list and off it. */
+  similar: {
+    onList: { offerId: string; name: string; because: string; stretch: boolean }[];
+    references: string[];
+  };
+
+  /** What it pairs with on tonight's menu. House pairings first. */
+  pairs: {
+    dishId: string;
+    dishName: string;
+    source: "house" | "engine";
+    because: string;
+  }[];
+};
+
 export type SimilarInput = {
   targetId: string;
   format: Format | null;

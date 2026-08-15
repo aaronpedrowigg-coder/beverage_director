@@ -104,7 +104,16 @@ export const PRODUCTION_TAGS = new Set([
 /** Sales signals. Never let these leak into a similarity score. */
 export const COMMERCIAL_TAGS = new Set(["crowd", "unusual"]);
 
-type Constraint = { axis: keyof StyleAxes; atLeast?: number; atMost?: number };
+type Constraint = {
+  axis: keyof StyleAxes;
+  atLeast?: number;
+  atMost?: number;
+  /** Omitted means the constraint applies to every family. */
+  families?: StyleFamily[];
+};
+
+const GRIPPY_FAMILIES: StyleFamily[] = ["red", "orange"];
+const CRISP_FAMILIES: StyleFamily[] = ["white", "sparkling", "rose", "fortified"];
 
 /**
  * Legacy `styleTags` are a flat bag mixing structure, winemaking and sales
@@ -120,7 +129,13 @@ const TAG_CONSTRAINTS: Record<string, Constraint[]> = {
   ],
   "high-tannin": [{ axis: "tannin", atLeast: 4 }],
   "low-tannin": [{ axis: "tannin", atMost: 1 }],
-  structured: [{ axis: "tannin", atLeast: 3 }],
+  // "Structured" means firm and savoury, but it arrives at that differently by
+  // colour: grip in a red, acid and texture in a white. Reading it as tannin
+  // everywhere made an oaked Chardonnay come out "grippy".
+  structured: [
+    { axis: "tannin", atLeast: 3, families: GRIPPY_FAMILIES },
+    { axis: "acid", atLeast: 3, families: CRISP_FAMILIES },
+  ],
   textured: [{ axis: "weight", atLeast: 3 }],
   rich: [{ axis: "weight", atLeast: 3 }],
   heavy: [{ axis: "weight", atLeast: 4 }],
@@ -183,6 +198,7 @@ export function deriveStyleProfile(sku: CatalogSku): StyleProfile {
 
   for (const tag of sku.styleTags) {
     for (const constraint of TAG_CONSTRAINTS[tag] ?? []) {
+      if (constraint.families && !constraint.families.includes(family)) continue;
       const current = axes[constraint.axis];
       if (constraint.atLeast != null) {
         axes[constraint.axis] = clamp(Math.max(current, constraint.atLeast));
@@ -194,9 +210,11 @@ export function deriveStyleProfile(sku: CatalogSku): StyleProfile {
   }
 
   // Colour is a harder fact than a descriptive tag, so it gets the last word.
-  // A sparkling or rosé listing has no tannin however the SKU was tagged.
-  if (family === "sparkling" || family === "rose") {
+  // Nothing without skin contact has meaningful tannin, whatever it was tagged.
+  if (family === "sparkling" || family === "rose" || family === "white") {
     axes.tannin = 0;
+  }
+  if (family === "sparkling" || family === "rose") {
     axes.weight = Math.min(axes.weight, 2);
   }
 
