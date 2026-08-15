@@ -102,6 +102,13 @@ Everything else moves off the axes:
    tagged. This ordering matters and was a real bug: applying family invariants before the tags let a
    `high-tannin` tag put tannin back onto a sparkling wine.
 
+**Fortified is the exception:** grape priors are skipped entirely there, because fortification,
+solera and sweetening decide the wine and the grape says almost nothing. This was found by browser
+testing, not by unit tests — Palomino's prior describes a bone-dry fino, so it dragged a sweet East
+India Solera down to light and dry, and a guest asking for Port was told the one sticky on the list
+was "not really like" it. The fortified baseline now assumes a sticky, since that is what venues
+usually list, and a `dry` tag exists so a fino or amontillado can say otherwise.
+
 This is why the whole 45-wine list has a usable profile today with no schema change and nobody
 hand-scoring 45 wines. It is a bridge, not the destination — see §6.
 
@@ -172,8 +179,11 @@ Three properties worth keeping:
    text, or you get "I think you'd enjoy a skin-contact Ribolla" when the guest wanted Pinot Grigio.
 
 Coverage on the seeded list: every one of the 45 wines matches at least one adjective, with `crisp`
-(29), `taut` (16), `light` (15) and `grippy` (15) most common. `perfumed` currently matches only one
-wine, which suggests its threshold is a notch too strict.
+(29), `taut` (16), `light` (15) and `grippy` (15) most common. `perfumed` matches only one wine,
+which suggests its threshold is a notch too strict.
+
+`sweet` and `off-dry` are separate words rather than one threshold, because calling a sticky sherry
+"off-dry" undersells it badly enough to lose the sale.
 
 ---
 

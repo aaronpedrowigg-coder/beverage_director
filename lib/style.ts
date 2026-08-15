@@ -127,6 +127,9 @@ const TAG_CONSTRAINTS: Record<string, Constraint[]> = {
   oaky: [{ axis: "oak", atLeast: 3 }],
   "off-dry": [{ axis: "sweetness", atLeast: 2 }],
   sweet: [{ axis: "sweetness", atLeast: 3 }],
+  // The fortified baseline assumes a sticky, because that is what venues
+  // usually list. A dry fino or amontillado needs a way to say so.
+  dry: [{ axis: "sweetness", atMost: 0 }],
   "light-red": [
     { axis: "weight", atMost: 2 },
     { axis: "tannin", atMost: 2 },
@@ -158,9 +161,16 @@ export function deriveStyleProfile(sku: CatalogSku): StyleProfile {
   const family = familyFromColor(sku.color);
   const axes: StyleAxes = { ...FAMILY_BASE[family] };
 
-  const priors = sku.grapes
-    .map((grape) => GRAPE_PRIORS[grape.trim().toLowerCase()])
-    .filter((prior): prior is Partial<StyleAxes> => Boolean(prior));
+  // Fortified is the one family where the grape tells you almost nothing:
+  // fortification, solera and sweetening decide the wine. Palomino's prior
+  // describes a bone-dry fino, which is the opposite of a sweet solera sticky.
+  const grapePriorsApply = family !== "fortified";
+
+  const priors = grapePriorsApply
+    ? sku.grapes
+        .map((grape) => GRAPE_PRIORS[grape.trim().toLowerCase()])
+        .filter((prior): prior is Partial<StyleAxes> => Boolean(prior))
+    : [];
 
   for (const axis of STYLE_AXES) {
     const votes = priors
@@ -188,9 +198,6 @@ export function deriveStyleProfile(sku: CatalogSku): StyleProfile {
   if (family === "sparkling" || family === "rose") {
     axes.tannin = 0;
     axes.weight = Math.min(axes.weight, 2);
-  }
-  if (family === "fortified") {
-    axes.sweetness = Math.max(axes.sweetness, 3);
   }
 
   return {
@@ -291,7 +298,13 @@ export const ADJECTIVES: Adjective[] = [
     id: "off-dry",
     word: "off-dry",
     gloss: "a touch of sugar, good against chilli",
-    matches: ({ axes }) => axes.sweetness >= 2,
+    matches: ({ axes }) => axes.sweetness === 2,
+  },
+  {
+    id: "sweet",
+    word: "sweet",
+    gloss: "properly sweet, pour it after dinner",
+    matches: ({ axes }) => axes.sweetness >= 3,
   },
   {
     id: "funky",

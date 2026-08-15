@@ -56,6 +56,24 @@ describe("style derivation", () => {
     expect(profile.production).toContain("skin-contact");
   });
 
+  it("ignores the grape prior on fortified wine, where winemaking decides", () => {
+    // Palomino's prior describes a bone-dry fino. Letting it win made a sweet
+    // East India Solera read as light and dry, so a guest asking for Port was
+    // told the one sticky on the list was "not really like" it.
+    const profile = deriveStyleProfile(offerById("offer-dessert").sku);
+    expect(profile.family).toBe("fortified");
+    expect(profile.axes.weight).toBeGreaterThanOrEqual(3);
+    expect(profile.axes.sweetness).toBeGreaterThanOrEqual(3);
+  });
+
+  it("lets a dry tag override the sticky default on a fortified listing", () => {
+    const profile = deriveStyleProfile({
+      ...offerById("offer-dessert").sku,
+      styleTags: ["dry", "oxidative"],
+    });
+    expect(profile.axes.sweetness).toBe(0);
+  });
+
   it("never lets a sales signal reach the structural profile", () => {
     const profile = deriveStyleProfile(offerById("offer-shiraz-86").sku);
     expect(profile.production).not.toContain("crowd");
@@ -182,14 +200,29 @@ describe("ID-constrained similarity", () => {
     expect(result.reason).toMatch(/Nothing pourable/i);
   });
 
-  it("admits when nothing on the list is close instead of overselling", () => {
+  it("finds the sticky we do pour when a guest asks for Port", () => {
     const result = findSimilar(target("port"), catalog, {
       format: "bottle",
       priceBand: null,
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    // The list has no sweet bottle, so every match must be flagged a stretch.
+    // The list has a sweet fortified sherry, so this is a real match and must
+    // not be hedged as a stretch.
+    expect(result.matches[0].offer.id).toBe("offer-dessert");
+    expect(result.matches[0].stretch).toBe(false);
+  });
+
+  it("admits when nothing on the list is close instead of overselling", () => {
+    const noSticky = testCatalog({
+      offers: catalog.offers.filter((offer) => offer.id !== "offer-dessert"),
+    });
+    const result = findSimilar(target("port"), noSticky, {
+      format: "bottle",
+      priceBand: null,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
     expect(result.matches.every((row) => row.stretch)).toBe(true);
     expect(result.matches[0].headline).toMatch(/not really like|nothing on the list/i);
   });
