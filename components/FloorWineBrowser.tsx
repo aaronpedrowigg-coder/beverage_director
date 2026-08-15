@@ -224,7 +224,10 @@ export function FloorWineBrowser({
       {door === "similar" ? (
         <div className="space-y-2">
           <input
+            id="reference-search"
+            name="reference-search"
             className="tap w-full"
+            aria-label="Search wines guests name"
             placeholder="Sancerre, Cloudy Bay, Barolo…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -294,7 +297,10 @@ export function FloorWineBrowser({
       {door === "name" ? (
         <div className="space-y-2">
           <input
+            id="wine-search"
+            name="wine-search"
             className="tap w-full"
+            aria-label="Search our wine list"
             placeholder="Search our list…"
             value={nameQuery}
             onChange={(event) => setNameQuery(event.target.value)}

@@ -42,6 +42,32 @@ problem, not a UI one.
 
 ---
 
+## 1a. The shape it settled into
+
+The floor now opens on **`/floor`, the wine page** — an unlocked device redirects straight there,
+because a server opening the app mid-service wants the wine in their hand, not a menu of menus.
+
+There is one destination, the **wine sheet**, and four doors into it:
+
+| Door | The server has | Example |
+|---|---|---|
+| **Taste** | a description | "something crunchy" |
+| **Similar to** | a wine the guest named | "I usually drink Sancerre" |
+| **Pairs with** | a dish | "they're having the sirloin" |
+| **Find** | a bottle in their hand | searching the list by name |
+
+Whichever door is used, the sheet answers all three questions at once — **what it tastes like, what
+it is similar to, and what it pairs with tonight** — so choosing a direction is enough and nothing
+needs a second lookup. `buildWineSheet()` assembles all three in one call, because a server at a
+table is asked all three in the same breath; making them three lookups was the wrong shape.
+
+The sheet is laid out tight enough that all three fit on a phone without scrolling (verified at
+430×900), and picking a direction replaces the browse UI rather than pushing the answer below the
+fold. Tapping a wine in "Similar to" opens that wine's sheet and keeps the previous ones as chips,
+which is how a server actually works a table.
+
+The original three-tap dish flow still exists at `/floor/food`, unchanged.
+
 ## 2. What "wine-first" should mean here
 
 Not "add a wine encyclopedia". The strongest version is the floor moment the app currently cannot
@@ -186,6 +212,24 @@ which suggests its threshold is a notch too strict.
 "off-dry" undersells it badly enough to lose the sale.
 
 ---
+
+## 5a. Pairing, now that it is a facet rather than the door
+
+Food did not get deleted, it got demoted and then made better. `lib/pairing.ts` scores a dish
+against the axes, and **every rule carries the sentence a server can repeat**, because "it pairs" is
+useless at a table and "the acid cuts the fat" is not:
+
+| Dish trait | Wanted | What the server says |
+|---|---|---|
+| `fatty` | acid ≥ 3, or tannin ≥ 3 | "acid cuts the fat" / "tannin scrubs the fat" |
+| `spicy` | some sweetness | "a little sugar takes the heat down" |
+| `steak` | tannin ≥ 3 and body | "tannin and protein, the classic trade" |
+| `cheese` | oxidative or fortified | "nutty and oxidative, made for cheese" |
+
+Rules can also return a **negative**, which is the more valuable half: tannin against raw shellfish
+or chilli is a reason to say no, and the engine says so rather than shrugging. House pairings always
+outrank all of this — if the chef says the duck goes with the Grenache, the floor is right to ignore
+the engine.
 
 ## 6. What is still missing
 
