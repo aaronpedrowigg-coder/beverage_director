@@ -13,7 +13,9 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "db:setup": "prisma generate && prisma db push && tsx prisma/seed.ts"
+    "db:setup": "prisma generate && prisma db push && tsx prisma/seed.ts",
+    "db:seed:you-beauty": "tsx prisma/seed.ts you-beauty",
+    "list:check": "tsx scripts/check-list.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

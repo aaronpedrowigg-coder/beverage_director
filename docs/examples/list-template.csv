@@ -1,0 +1,9 @@
+producer,cuvee,vintage,color,region,country,grapes,style_tags,section,glass_price,bottle_price,bin,pos_item_id,sell_line,featured,crowd_pleaser
+Example Estate,Pet Nat Blanc,2024,sparkling,Adelaide Hills,AU,Chenin Blanc,pet-nat|cloudy|low-sulphur,sparkling,16,72,S1,POS-S1,"Cloudy, dry, faintly bready. The house fizz.",false,true
+Example Estate,House White,2024,white,Orange,AU,Vermentino,crisp|crowd,white,14,58,W1,POS-W1,"House white. Salty and dry. Start them here.",true,true
+Illustrative Wines,Skin Contact Rkatsiteli,2023,amber,Kakheti,GE,Rkatsiteli,skin contact|amphora|natural,orange,,86,W2,POS-W2,"Amber, grippy, apricot skins. Only if they asked for different.",false,false
+Illustrative Wines,Chilled Gamay,2024,red,Beaujolais,FR,Gamay,carbonic|light-red,red,18,78,R1,POS-R1,"Serve it out of the fridge. Crunchy, red fruit, no argument.",true,true
+Sample Vineyard,Project Nero,2023,red,Riverland,AU,Nero d'Avola,low-sulphur,red,,74,R2,POS-R2,"Dark cherry, soft. The Australian project red.",false,false
+Sample Vineyard,Old Vine Shiraz,2021,red,Barossa,AU,Shiraz,heavy|structured,red,,145,R3,POS-R3,"The big one. Dark fruit, grip. Steak people.",false,true
+Placeholder Cellars,Aged Semillon,2017,white,Hunter Valley,AU,Semillon,high-acid|unusual,white,,105,W3,POS-W3,"Lemon and toast. Nerdy, good with oysters.",false,false
+Placeholder Cellars,Tawny,NV,fortified,Rutherglen,AU,Muscat,sweet|oxidative,dessert,15,68,D1,POS-D1,"Sticky, nutty, raisin. After dinner or with cheese.",false,false

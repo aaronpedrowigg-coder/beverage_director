@@ -41,6 +41,12 @@ export function WineSheet({
         </p>
       ) : null}
 
+      {sheet.taste.serveCold && !sheet.eightySixed ? (
+        <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">
+          Serve cold
+        </p>
+      ) : null}
+
       <Facet label="Tastes like">
         <p className="text-lg leading-snug">
           {sheet.taste.words.map((word) => word.word).join(" · ")}

@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth";
+import { analyseList, blockingIssues, isImportable } from "@/lib/coverage";
+import { dollarsToCents, parseListCsv, splitTags, truthy, type CsvRow } from "@/lib/csv";
 import { prisma } from "@/lib/db";
+import { canonicalGrape, normaliseColor, normaliseStyleTag } from "@/lib/style";
 
 export async function toggleFeatured(offerId: string, featured: boolean) {
   const session = await requireSession("manager");
@@ -55,7 +58,7 @@ export async function upsertPairing(formData: FormData) {
   return { ok: true as const };
 }
 
-export async function importCsv(csv: string) {
+export async function importCsv(csv: string, commit = false) {
   const session = await requireSession("manager");
   const list = await prisma.wineList.findFirst({
     where: { venueId: session.venueId, status: "published" },
@@ -63,80 +66,111 @@ export async function importCsv(csv: string) {
   });
   if (!list) return { error: "No published list." };
 
-  const lines = csv.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  if (lines.length < 2) return { error: "Need a header and at least one row." };
-  const header = splitCsv(lines[0]).map((cell) => cell.toLowerCase());
-  const required = ["producer", "cuvee", "vintage", "color", "bottle_price", "sell_line"];
-  for (const key of required) {
-    if (!header.includes(key)) return { error: `Missing column: ${key}` };
+  const parsed = parseListCsv(csv);
+  if (!parsed.ok) return { error: parsed.error };
+
+  const report = analyseList(parsed.rows);
+  const existing = await prisma.offer.findMany({
+    where: { listId: list.id },
+    include: { sku: true },
+  });
+  const byKey = new Map(
+    existing.map((offer) => [offerKey(offer.sku.producer, offer.sku.cuvee, offer.sku.vintage), offer]),
+  );
+
+  let wouldCreate = 0;
+  let wouldUpdate = 0;
+  for (const row of parsed.rows) {
+    if (dollarsToCents(row.bottle_price) == null) continue;
+    if (byKey.has(offerKey(row.producer, row.cuvee, row.vintage))) wouldUpdate += 1;
+    else wouldCreate += 1;
+  }
+
+  if (!commit) {
+    return {
+      ok: true as const,
+      preview: true as const,
+      created: 0,
+      updated: 0,
+      wouldCreate,
+      wouldUpdate,
+      report,
+    };
+  }
+
+  if (!isImportable(report)) {
+    const first = blockingIssues(report)[0];
+    return {
+      error: first ? first.message : "Fix the blocking issues before importing.",
+      report,
+    };
   }
 
   let created = 0;
-  for (const line of lines.slice(1)) {
-    const cells = splitCsv(line);
-    const row = Object.fromEntries(header.map((key, index) => [key, cells[index] ?? ""]));
-    const bottle = dollarsToCents(row.bottle_price);
-    if (bottle == null) continue;
-    const sku = await prisma.sku.create({
-      data: {
-        producer: row.producer,
-        cuvee: row.cuvee,
-        vintage: row.vintage,
-        color: row.color,
-        region: row.region || "Unknown",
-        country: row.country || "Unknown",
-        grapes: JSON.stringify(splitTags(row.grapes)),
-        styleTags: JSON.stringify(splitTags(row.style_tags)),
-      },
-    });
-    await prisma.offer.create({
-      data: {
-        listId: list.id,
-        skuId: sku.id,
-        binNumber: row.bin || null,
-        section: row.section || "other",
-        glassPriceCents: dollarsToCents(row.glass_price),
-        bottlePriceCents: bottle,
-        posItemId: row.pos_item_id || null,
-        featured: row.featured === "1" || row.featured === "true",
-        sellLine: row.sell_line,
-      },
-    });
-    created += 1;
+  let updated = 0;
+  for (const row of parsed.rows) {
+    const written = await upsertRow(list.id, row, byKey);
+    if (written === "created") created += 1;
+    if (written === "updated") updated += 1;
   }
 
   revalidatePath("/manager");
-  return { ok: true as const, created };
+  revalidatePath("/floor");
+  return {
+    ok: true as const,
+    preview: false as const,
+    created,
+    updated,
+    wouldCreate: created,
+    wouldUpdate: updated,
+    report,
+  };
 }
 
-function splitTags(value: string | undefined): string[] {
-  if (!value) return [];
-  return value.split(/[|,]/).map((part) => part.trim()).filter(Boolean);
+function offerKey(producer: string, cuvee: string, vintage: string): string {
+  return `${producer.trim().toLowerCase()}|${cuvee.trim().toLowerCase()}|${vintage.trim().toLowerCase()}`;
 }
 
-function dollarsToCents(value: string | undefined): number | null {
-  if (!value) return null;
-  const n = Number(value.replace(/[^0-9.]/g, ""));
-  if (!Number.isFinite(n)) return null;
-  return Math.round(n * 100);
-}
+async function upsertRow(
+  listId: string,
+  row: CsvRow,
+  byKey: Map<string, { id: string; skuId: string }>,
+) {
+  const bottle = dollarsToCents(row.bottle_price);
+  if (bottle == null) return "skipped";
+  const skuData = {
+    producer: row.producer,
+    cuvee: row.cuvee,
+    vintage: row.vintage,
+    color: normaliseColor(row.color),
+    region: row.region || "Unknown",
+    country: row.country || "Unknown",
+    grapes: JSON.stringify(splitTags(row.grapes).map((grape) => canonicalGrape(grape))),
+    styleTags: JSON.stringify(splitTags(row.style_tags).map((tag) => normaliseStyleTag(tag))),
+  };
+  const offerData = {
+    binNumber: row.bin || null,
+    section: row.section || "other",
+    glassPriceCents: dollarsToCents(row.glass_price),
+    bottlePriceCents: bottle,
+    posItemId: row.pos_item_id || null,
+    featured: truthy(row.featured),
+    crowdPleaser: truthy(row.crowd_pleaser),
+    sellLine: row.sell_line.replace(/\s+/g, " ").trim(),
+  };
 
-function splitCsv(line: string): string[] {
-  const out: string[] = [];
-  let current = "";
-  let quoted = false;
-  for (const char of line) {
-    if (char === '"') {
-      quoted = !quoted;
-      continue;
-    }
-    if (char === "," && !quoted) {
-      out.push(current.trim());
-      current = "";
-      continue;
-    }
-    current += char;
+  const key = offerKey(row.producer, row.cuvee, row.vintage);
+  const existing = byKey.get(key);
+  if (existing) {
+    await prisma.sku.update({ where: { id: existing.skuId }, data: skuData });
+    await prisma.offer.update({ where: { id: existing.id }, data: offerData });
+    return "updated";
   }
-  out.push(current.trim());
-  return out;
+
+  const sku = await prisma.sku.create({ data: skuData });
+  const offer = await prisma.offer.create({
+    data: { listId, skuId: sku.id, ...offerData },
+  });
+  byKey.set(key, { id: offer.id, skuId: sku.id });
+  return "created";
 }

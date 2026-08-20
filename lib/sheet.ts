@@ -104,6 +104,7 @@ export function buildWineSheet(offer: CatalogOffer, catalog: Catalog): WineSheet
         gloss: adjective.gloss,
       })),
       sellLine: offer.sellLine,
+      serveCold: profile.serveCold,
     },
     similar: {
       onList: similar.ok

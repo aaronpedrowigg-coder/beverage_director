@@ -37,6 +37,19 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Floor device first.
 
+## You Beauty (Bangalow)
+
+The engine now covers the kinds of wines that room pours (chilled Gamay, skin-contact,
+pet-nat) and the Inn food menu. Their bottles are **not** seeded — the drinks list was
+not readable here, and inventing it would put the wrong wine on the floor.
+
+```bash
+npm run db:seed:you-beauty
+npx tsx scripts/check-list.ts docs/examples/list-template.csv
+```
+
+See `docs/YOU_BEAUTY.md` and `docs/CSV_CONTRACT.md`.
+
 ## Data grain
 
 `Organization → Venue → published WineList → Offer (SKU + prices + POS id) → AvailabilityEvent`
@@ -46,5 +59,7 @@ Vintage is part of the SKU. 86 is not a delete. Cost never sits on the floor-rea
 ## Tests
 
 `lib/recommend.test.ts` is the eval harness: 86 resurrection, bottle-as-glass, price-band leaks, house-pairing priority, and a fixture of real guest utterances mapped to the three taps.
+
+`lib/coverage.test.ts` is the list-compatibility harness: unknown grapes/colours/tags, POA prices, missing sell lines, and duplicate rows.
 
 If a case recommends an 86, the product is wrong. Do not “fix” that with a stronger prompt.

@@ -165,6 +165,12 @@ export function FloorWineBrowser({
 
   return (
     <div className="space-y-4">
+      {wines.length === 0 ? (
+        <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm text-ink-soft">
+          Tonight&apos;s list is empty. Import the CSV from the manager screen —
+          do not type bottles from memory.
+        </p>
+      ) : null}
       <input
         id="wine-search"
         name="wine-search"

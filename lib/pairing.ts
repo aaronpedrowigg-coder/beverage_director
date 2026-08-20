@@ -21,7 +21,8 @@ function rule(score: number, because: string): PairReason {
 
 /**
  * Hints come from `Dish.styleHints` — the venue's own shorthand for what a plate
- * does: seafood, raw, light, rich, fatty, steak, grilled, spicy, dessert, cheese.
+ * does: seafood, raw, light, rich, fatty, steak, grilled, spicy, dessert, cheese,
+ * plus pub-menu extras: fried, salty, smoky, citrus, gamey, creamy.
  */
 function scoreHint(hint: string, profile: StyleProfile): PairReason {
   const { axes, family, production } = profile;
@@ -92,6 +93,49 @@ function scoreHint(hint: string, profile: StyleProfile): PairReason {
         return rule(55, "nutty and oxidative, made for cheese");
       }
       if (axes.tannin >= 3) return rule(30, "grip against a hard cheese");
+      return NO_MATCH;
+
+    case "gamey":
+      if (axes.oak >= 3) return rule(-40, "oak flattens game");
+      if (axes.aroma >= 3 && axes.acid >= 3) {
+        return rule(45, "perfume and acid against the iron");
+      }
+      if (axes.tannin >= 3 && axes.weight >= 3) {
+        return rule(40, "structure for the meat");
+      }
+      return NO_MATCH;
+
+    case "fried":
+      if (family === "sparkling") return rule(50, "bubbles cut through the crust");
+      if (axes.acid >= 4) return rule(40, "acid cuts the fried crust");
+      if (axes.weight >= 4) return rule(-35, "too heavy for fried food");
+      if (axes.acid >= 3) return rule(25, "fresh enough for the fryer");
+      return NO_MATCH;
+
+    case "citrus":
+      if (axes.acid >= 4) return rule(40, "acid for acid, it keeps up with the lime");
+      if (axes.acid <= 1) return rule(-40, "goes flabby next to that much lime");
+      return NO_MATCH;
+
+    case "salty":
+      if (axes.oak >= 3) return rule(-40, "oak and salt turn bitter");
+      if (family === "sparkling") return rule(40, "bubbles and salt, the easy yes");
+      if (axes.acid >= 3 && axes.sweetness <= 1) {
+        return rule(35, "dry acid against the salt");
+      }
+      if (axes.sweetness >= 3) return rule(30, "sweet against salt, like sherry and olives");
+      return NO_MATCH;
+
+    case "smoky":
+      if (axes.tannin >= 3) return rule(35, "grip stands up to the smoke");
+      if (axes.oak >= 2 && axes.weight >= 2) {
+        return rule(30, "a bit of oak next to the smoke");
+      }
+      return NO_MATCH;
+
+    case "creamy":
+      if (axes.acid >= 3) return rule(35, "freshness against the cream");
+      if (axes.weight >= 3) return rule(25, "weight for the cream");
       return NO_MATCH;
 
     default:

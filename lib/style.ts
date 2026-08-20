@@ -1,5 +1,5 @@
 import type { CatalogSku, StyleAxes, StyleFamily, StyleProfile } from "./types";
-import { STYLE_AXES } from "./types";
+import { STYLE_AXES, STYLE_FAMILIES } from "./types";
 
 /**
  * Every axis is 0–4 and describes what the wine does in the mouth, nothing else.
@@ -31,8 +31,56 @@ export const AXIS_LABEL: Record<keyof StyleAxes, string> = {
  * encyclopedia: it only needs to cover grapes the venue actually pours, and a
  * manager can override any of it per SKU. Explicit tags always win over priors.
  */
+/** Fold a grape or tag so "Albariño", "ALBARINO" and "albariño" hit the same key. */
+export function foldName(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[`´’]/g, "'")
+    .replace(/[^a-z0-9'.-]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
+/**
+ * Spellings venues actually type. Shiraz stays distinct from Syrah on purpose:
+ * Australian rooms treat them as different weights.
+ */
+const GRAPE_SYNONYMS: Record<string, string> = {
+  garnacha: "grenache",
+  cannonau: "grenache",
+  garnatxa: "grenache",
+  mataro: "mourvedre",
+  monastrell: "mourvedre",
+  primitivo: "zinfandel",
+  "petite sirah": "durif",
+  "petite syrah": "durif",
+  "pinot gris": "pinot grigio",
+  muscadet: "melon de bourgogne",
+  melon: "melon de bourgogne",
+  gruner: "gruner veltliner",
+  "gruner veltliner": "gruner veltliner",
+  albarino: "albarino",
+  zibibbo: "muscat",
+  cabernet: "cabernet sauvignon",
+  brunello: "sangiovese",
+  ploussard: "poulsard",
+  "pinot nero": "pinot noir",
+  glera: "prosecco",
+  "nero d avola": "nero d'avola",
+  "touriga": "touriga nacional",
+  blaufrankisch: "blaufrankisch",
+  mencia: "mencia",
+  gewurztraminer: "gewurztraminer",
+  aligote: "aligote",
+  "muller-thurgau": "muller-thurgau",
+  "muller thurgau": "muller-thurgau",
+  mourvedre: "mourvedre",
+};
+
 const GRAPE_PRIORS: Record<string, Partial<StyleAxes>> = {
-  // Whites
+  // Whites the demo already pours
   "sauvignon blanc": { weight: 1, acid: 4, tannin: 0, oak: 0, aroma: 3 },
   "pinot grigio": { weight: 1, acid: 3, tannin: 0, oak: 0, aroma: 1 },
   "pinot bianco": { weight: 1, acid: 3, tannin: 0, oak: 0, aroma: 1 },
@@ -41,13 +89,50 @@ const GRAPE_PRIORS: Record<string, Partial<StyleAxes>> = {
   semillon: { weight: 2, acid: 4, tannin: 0, oak: 0, aroma: 1 },
   roussanne: { weight: 3, acid: 2, tannin: 0, oak: 1, aroma: 2 },
   viognier: { weight: 3, acid: 1, tannin: 0, oak: 1, aroma: 4 },
-  "grüner veltliner": { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 2 },
-  albariño: { weight: 1, acid: 4, tannin: 0, oak: 0, aroma: 2 },
-  zibibbo: { weight: 2, acid: 2, tannin: 0, oak: 0, aroma: 4 },
+  "gruner veltliner": { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 2 },
+  albarino: { weight: 1, acid: 4, tannin: 0, oak: 0, aroma: 2 },
+  muscat: { weight: 2, acid: 2, tannin: 0, oak: 0, aroma: 4 },
   albanello: { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 2 },
   "xarel-lo": { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 2 },
   prosecco: { weight: 1, acid: 3, tannin: 0, oak: 0, aroma: 2 },
   palomino: { weight: 2, acid: 3, tannin: 0, oak: 1, aroma: 3 },
+
+  // Natural-wine and Italian-Australian staples
+  "chenin blanc": { weight: 2, acid: 4, tannin: 0, oak: 0, aroma: 2 },
+  fiano: { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 3 },
+  vermentino: { weight: 2, acid: 4, tannin: 0, oak: 0, aroma: 2 },
+  arneis: { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 2 },
+  garganega: { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 2 },
+  friulano: { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 2 },
+  "ribolla gialla": { weight: 2, acid: 3, tannin: 1, oak: 0, aroma: 2 },
+  pecorino: { weight: 2, acid: 4, tannin: 0, oak: 0, aroma: 2 },
+  falanghina: { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 3 },
+  greco: { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 2 },
+  verdicchio: { weight: 2, acid: 4, tannin: 0, oak: 0, aroma: 2 },
+  cortese: { weight: 1, acid: 4, tannin: 0, oak: 0, aroma: 1 },
+  savagnin: { weight: 2, acid: 4, tannin: 0, oak: 0, aroma: 3 },
+  aligote: { weight: 1, acid: 4, tannin: 0, oak: 0, aroma: 1 },
+  marsanne: { weight: 3, acid: 2, tannin: 0, oak: 1, aroma: 2 },
+  gewurztraminer: { weight: 3, acid: 1, tannin: 0, oak: 0, aroma: 4 },
+  verdelho: { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 2 },
+  colombard: { weight: 1, acid: 4, tannin: 0, oak: 0, aroma: 2 },
+  picpoul: { weight: 1, acid: 4, tannin: 0, oak: 0, aroma: 2 },
+  "grenache blanc": { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 2 },
+  assyrtiko: { weight: 2, acid: 4, tannin: 0, oak: 0, aroma: 2 },
+  malvasia: { weight: 2, acid: 2, tannin: 0, oak: 0, aroma: 3 },
+  trebbiano: { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 1 },
+  macabeo: { weight: 2, acid: 2, tannin: 0, oak: 0, aroma: 1 },
+  parellada: { weight: 1, acid: 3, tannin: 0, oak: 0, aroma: 1 },
+  silvaner: { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 1 },
+  "muller-thurgau": { weight: 1, acid: 2, tannin: 0, oak: 0, aroma: 2, sweetness: 1 },
+  "melon de bourgogne": { weight: 1, acid: 4, tannin: 0, oak: 0, aroma: 1 },
+  chasselas: { weight: 1, acid: 2, tannin: 0, oak: 0, aroma: 1 },
+
+  // Georgian
+  rkatsiteli: { weight: 2, acid: 4, tannin: 0, oak: 0, aroma: 2 },
+  mtsvane: { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 2 },
+  kisi: { weight: 2, acid: 3, tannin: 0, oak: 0, aroma: 3 },
+  saperavi: { weight: 3, acid: 4, tannin: 3, oak: 1, aroma: 3 },
 
   // Light and mid reds
   "pinot noir": { weight: 1, acid: 3, tannin: 1, oak: 1, aroma: 2 },
@@ -57,29 +142,85 @@ const GRAPE_PRIORS: Record<string, Partial<StyleAxes>> = {
   cinsault: { weight: 1, acid: 3, tannin: 1, oak: 0, aroma: 2 },
   dolcetto: { weight: 2, acid: 2, tannin: 1, oak: 0, aroma: 2 },
   grenache: { weight: 2, acid: 2, tannin: 1, oak: 1, aroma: 3 },
+  barbera: { weight: 2, acid: 4, tannin: 2, oak: 0, aroma: 2 },
+  schiava: { weight: 1, acid: 3, tannin: 1, oak: 0, aroma: 2 },
+  trousseau: { weight: 1, acid: 3, tannin: 2, oak: 0, aroma: 2 },
+  "pineau d'aunis": { weight: 1, acid: 4, tannin: 1, oak: 0, aroma: 3 },
+  "pinot meunier": { weight: 2, acid: 3, tannin: 1, oak: 0, aroma: 2 },
+  lambrusco: { weight: 2, acid: 3, tannin: 1, oak: 0, aroma: 2 },
+  pais: { weight: 2, acid: 3, tannin: 1, oak: 0, aroma: 2 },
+  counoise: { weight: 2, acid: 3, tannin: 1, oak: 0, aroma: 2 },
+  zweigelt: { weight: 2, acid: 3, tannin: 2, oak: 0, aroma: 2 },
+  "st laurent": { weight: 2, acid: 3, tannin: 2, oak: 1, aroma: 2 },
 
   // Structured reds
   sangiovese: { weight: 2, acid: 4, tannin: 3, oak: 1, aroma: 2 },
   nebbiolo: { weight: 2, acid: 4, tannin: 4, oak: 1, aroma: 3 },
   tempranillo: { weight: 3, acid: 2, tannin: 2, oak: 2, aroma: 2 },
-  mourvèdre: { weight: 3, acid: 3, tannin: 3, oak: 1, aroma: 2 },
+  mourvedre: { weight: 3, acid: 3, tannin: 3, oak: 1, aroma: 2 },
   syrah: { weight: 3, acid: 3, tannin: 3, oak: 1, aroma: 3 },
   "cabernet sauvignon": { weight: 3, acid: 3, tannin: 3, oak: 2, aroma: 2 },
   merlot: { weight: 3, acid: 2, tannin: 2, oak: 2, aroma: 2 },
   malbec: { weight: 3, acid: 2, tannin: 2, oak: 2, aroma: 2 },
+  "cabernet franc": { weight: 2, acid: 3, tannin: 3, oak: 1, aroma: 3 },
+  teroldego: { weight: 3, acid: 3, tannin: 3, oak: 1, aroma: 2 },
+  lagrein: { weight: 3, acid: 3, tannin: 3, oak: 1, aroma: 2 },
+  refosco: { weight: 3, acid: 3, tannin: 3, oak: 1, aroma: 2 },
+  schioppettino: { weight: 2, acid: 4, tannin: 2, oak: 0, aroma: 3 },
+  "nerello mascalese": { weight: 2, acid: 4, tannin: 2, oak: 1, aroma: 3 },
+  "nero d'avola": { weight: 3, acid: 2, tannin: 2, oak: 1, aroma: 3 },
+  montepulciano: { weight: 3, acid: 2, tannin: 2, oak: 1, aroma: 2 },
+  aglianico: { weight: 3, acid: 4, tannin: 4, oak: 1, aroma: 2 },
+  carignan: { weight: 3, acid: 3, tannin: 3, oak: 0, aroma: 2 },
+  blaufrankisch: { weight: 2, acid: 4, tannin: 3, oak: 1, aroma: 2 },
+  mondeuse: { weight: 2, acid: 4, tannin: 3, oak: 0, aroma: 2 },
+  mencia: { weight: 2, acid: 3, tannin: 2, oak: 0, aroma: 2 },
+  "touriga nacional": { weight: 3, acid: 3, tannin: 3, oak: 1, aroma: 3 },
+  baga: { weight: 3, acid: 4, tannin: 4, oak: 0, aroma: 2 },
+  bobal: { weight: 3, acid: 3, tannin: 3, oak: 0, aroma: 2 },
+  "listan negro": { weight: 2, acid: 3, tannin: 2, oak: 0, aroma: 2 },
+  corvina: { weight: 2, acid: 3, tannin: 2, oak: 1, aroma: 2 },
 
   // Big reds
   shiraz: { weight: 4, acid: 2, tannin: 3, oak: 2, aroma: 3 },
   zinfandel: { weight: 4, acid: 2, tannin: 2, oak: 2, aroma: 3 },
+  durif: { weight: 4, acid: 2, tannin: 4, oak: 2, aroma: 3 },
+  tannat: { weight: 4, acid: 3, tannin: 4, oak: 2, aroma: 2 },
+  sagrantino: { weight: 3, acid: 3, tannin: 4, oak: 1, aroma: 2 },
 };
+
+export function canonicalGrape(name: string): string {
+  const folded = foldName(name);
+  return GRAPE_SYNONYMS[folded] ?? folded;
+}
+
+export function isKnownGrape(name: string): boolean {
+  return canonicalGrape(name) in GRAPE_PRIORS;
+}
+
+export function knownGrapeCount(): number {
+  return Object.keys(GRAPE_PRIORS).length;
+}
 
 const FAMILY_BY_COLOR: Record<string, StyleFamily> = {
   sparkling: "sparkling",
+  bubbles: "sparkling",
+  fizz: "sparkling",
   white: "white",
+  blanc: "white",
+  "white wine": "white",
   orange: "orange",
+  amber: "orange",
+  "orange wine": "orange",
   rose: "rose",
+  pink: "rose",
+  "rose wine": "rose",
   red: "red",
+  rouge: "red",
+  "red wine": "red",
   fortified: "fortified",
+  tawny: "fortified",
+  sticky: "fortified",
 };
 
 const FAMILY_BASE: Record<StyleFamily, StyleAxes> = {
@@ -99,6 +240,22 @@ export const PRODUCTION_TAGS = new Set([
   "amphora",
   "field-blend",
   "carbonic",
+  "unfiltered",
+  "cloudy",
+  "natural",
+  "low-sulphur",
+  "biodynamic",
+]);
+
+/**
+ * Only these production facts make a wine "funky". Farming tags (biodynamic,
+ * low-sulphur) must not, or a clean organic Chardonnay gets the weird button.
+ */
+export const CHALLENGING_TAGS = new Set([
+  "skin-contact",
+  "oxidative",
+  "pet-nat",
+  "amphora",
 ]);
 
 /** Sales signals. Never let these leak into a similarity score. */
@@ -156,14 +313,94 @@ const TAG_CONSTRAINTS: Record<string, Constraint[]> = {
   ],
   oxidative: [{ axis: "aroma", atLeast: 3 }],
   sparkling: [{ axis: "acid", atLeast: 3 }],
+  "pet-nat": [
+    { axis: "acid", atLeast: 3 },
+    { axis: "weight", atMost: 2 },
+    { axis: "oak", atMost: 1 },
+  ],
+  carbonic: [
+    { axis: "tannin", atMost: 2 },
+    { axis: "weight", atMost: 2 },
+    { axis: "aroma", atLeast: 3 },
+  ],
+  amphora: [{ axis: "weight", atLeast: 2 }],
 };
+
+const TAG_ALIASES: Record<string, string> = {
+  "skin contact": "skin-contact",
+  skincontact: "skin-contact",
+  natty: "natural",
+  nat: "natural",
+  "natural wine": "natural",
+  "pet nat": "pet-nat",
+  petnat: "pet-nat",
+  "pet nat blanc": "pet-nat",
+  "low sulphur": "low-sulphur",
+  "low sulfur": "low-sulphur",
+  "low so2": "low-sulphur",
+  "lo so": "low-sulphur",
+  "carbonic maceration": "carbonic",
+  qvevri: "amphora",
+  "field blend": "field-blend",
+  "light red": "light-red",
+  "high acid": "high-acid",
+  "high tannin": "high-tannin",
+  "low tannin": "low-tannin",
+  "off dry": "off-dry",
+  "crowd pleaser": "crowd",
+  "crowd-pleaser": "crowd",
+};
+
+const KNOWN_TAGS = new Set<string>([
+  ...Object.keys(TAG_CONSTRAINTS),
+  ...PRODUCTION_TAGS,
+  ...COMMERCIAL_TAGS,
+]);
+
+export function normaliseStyleTag(tag: string): string {
+  const folded = foldName(tag);
+  if (TAG_ALIASES[folded]) return TAG_ALIASES[folded];
+  const hyphenated = folded.replace(/\s+/g, "-");
+  return TAG_ALIASES[hyphenated] ?? hyphenated;
+}
+
+export function isKnownStyleTag(tag: string): boolean {
+  return KNOWN_TAGS.has(normaliseStyleTag(tag));
+}
+
+export function knownStyleTags(): string[] {
+  return [...KNOWN_TAGS].sort();
+}
+
+export function normaliseColor(color: string): string {
+  const folded = foldName(color).replace(/-/g, " ");
+  return FAMILY_BY_COLOR[folded] ?? FAMILY_BY_COLOR[folded.replace(/\s+/g, "")] ?? folded;
+}
+
+export function isKnownColor(color: string): boolean {
+  return (STYLE_FAMILIES as readonly string[]).includes(normaliseColor(color));
+}
+
+export function knownColors(): string[] {
+  return [...STYLE_FAMILIES];
+}
 
 function clamp(value: number): number {
   return Math.min(AXIS_SCALE.max, Math.max(AXIS_SCALE.min, Math.round(value)));
 }
 
 export function familyFromColor(color: string): StyleFamily {
-  return FAMILY_BY_COLOR[color.toLowerCase()] ?? "red";
+  const normalised = normaliseColor(color);
+  return (STYLE_FAMILIES as readonly string[]).includes(normalised)
+    ? (normalised as StyleFamily)
+    : "red";
+}
+
+export function serveColdFor(family: StyleFamily, axes: StyleAxes): boolean {
+  if (family === "sparkling" || family === "white" || family === "rose" || family === "fortified") {
+    return false;
+  }
+  return axes.weight <= 2 && axes.tannin <= 2 && axes.acid >= 3;
 }
 
 /**
@@ -175,6 +412,7 @@ export function familyFromColor(color: string): StyleFamily {
 export function deriveStyleProfile(sku: CatalogSku): StyleProfile {
   const family = familyFromColor(sku.color);
   const axes: StyleAxes = { ...FAMILY_BASE[family] };
+  const tags = sku.styleTags.map(normaliseStyleTag);
 
   // Fortified is the one family where the grape tells you almost nothing:
   // fortification, solera and sweetening decide the wine. Palomino's prior
@@ -183,7 +421,7 @@ export function deriveStyleProfile(sku: CatalogSku): StyleProfile {
 
   const priors = grapePriorsApply
     ? sku.grapes
-        .map((grape) => GRAPE_PRIORS[grape.trim().toLowerCase()])
+        .map((grape) => GRAPE_PRIORS[canonicalGrape(grape)])
         .filter((prior): prior is Partial<StyleAxes> => Boolean(prior))
     : [];
 
@@ -196,7 +434,7 @@ export function deriveStyleProfile(sku: CatalogSku): StyleProfile {
     }
   }
 
-  for (const tag of sku.styleTags) {
+  for (const tag of tags) {
     for (const constraint of TAG_CONSTRAINTS[tag] ?? []) {
       if (constraint.families && !constraint.families.includes(family)) continue;
       const current = axes[constraint.axis];
@@ -218,13 +456,16 @@ export function deriveStyleProfile(sku: CatalogSku): StyleProfile {
     axes.weight = Math.min(axes.weight, 2);
   }
 
+  const production = tags.filter((tag) => PRODUCTION_TAGS.has(tag));
+
   return {
     family,
     axes,
-    production: sku.styleTags.filter((tag) => PRODUCTION_TAGS.has(tag)),
+    production,
     grapes: sku.grapes,
     region: sku.region,
     country: sku.country,
+    serveCold: serveColdFor(family, axes),
   };
 }
 
@@ -328,7 +569,7 @@ export const ADJECTIVES: Adjective[] = [
     id: "funky",
     word: "funky",
     gloss: "made oddly on purpose; only for guests who asked",
-    matches: ({ production }) => production.length > 0,
+    matches: ({ production }) => production.some((tag) => CHALLENGING_TAGS.has(tag)),
   },
 ];
 

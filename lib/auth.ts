@@ -86,6 +86,14 @@ export async function verifyPin(venueId: string, pin: string, role: Role) {
 }
 
 export async function demoVenue() {
+  const named = process.env.DEMO_VENUE?.trim();
+  if (named) {
+    const match = await prisma.venue.findFirst({
+      where: { OR: [{ id: named }, { name: named }] },
+      include: { organization: true },
+    });
+    if (match) return match;
+  }
   return prisma.venue.findFirst({
     orderBy: { createdAt: "asc" },
     include: { organization: true },

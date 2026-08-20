@@ -1,0 +1,6 @@
+producer,cuvee,vintage,color,region,country,grapes,style_tags,section,glass_price,bottle_price,bin,pos_item_id,sell_line,featured,crowd_pleaser
+Messy Cellars,No Price,2024,white,Loire,FR,Sauvignon Blanc,crisp,white,12,POA,W1,POS-W1,"Crisp Loire white.",false,false
+Messy Cellars,No Line,2024,red,Beaujolais,FR,Gamay,carbonic,red,14,58,R1,POS-R1,,false,true
+Messy Cellars,No Line,2024,red,Beaujolais,FR,Gamay,carbonic,red,14,58,R1,POS-R2,"Duplicate of the row above.",false,true
+Messy Cellars,Mystery Grape,2023,amber,Kakheti,GE,Saperavi|Madeupgrape,skin contact|natty|glou-glou,orange,,86,W2,POS-W2,"Georgian red, dark and wild.",false,false
+Messy Cellars,Unknown Colour,NV,gold,Barossa,AU,Shiraz,heavy,red,,90,R3,POS-R3,"Big Barossa.",false,false
