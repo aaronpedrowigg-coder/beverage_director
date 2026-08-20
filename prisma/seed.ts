@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { YOU_BEAUTY, YOU_BEAUTY_DISHES } from "./you-beauty";
 
 const prisma = new PrismaClient();
 
@@ -161,6 +162,68 @@ const pairings: { dish: string; sku: string; priority: number; sell: string }[] 
 ];
 
 async function main() {
+  await prisma.outcome.deleteMany();
+  await prisma.recommendationEvent.deleteMany();
+  await prisma.availabilityEvent.deleteMany();
+  await prisma.housePairing.deleteMany();
+  await prisma.offer.deleteMany();
+  await prisma.dish.deleteMany();
+  await prisma.sku.deleteMany();
+  await prisma.wineList.deleteMany();
+  await prisma.venue.deleteMany();
+  await prisma.organization.deleteMany();
+
+  const target = (process.argv[2] || process.env.SEED_VENUE || "willow").toLowerCase();
+  if (target === "you-beauty" || target === "youbeauty") {
+    await seedYouBeauty();
+    return;
+  }
+
+  await seedWillow();
+}
+
+async function seedYouBeauty() {
+  const org = await prisma.organization.create({
+    data: { name: YOU_BEAUTY.organization },
+  });
+  const venue = await prisma.venue.create({
+    data: {
+      id: YOU_BEAUTY.id,
+      organizationId: org.id,
+      name: YOU_BEAUTY.name,
+      city: YOU_BEAUTY.city,
+      timezone: YOU_BEAUTY.timezone,
+      floorPinHash: await bcrypt.hash("1234", 10),
+      managerPinHash: await bcrypt.hash("2468", 10),
+    },
+  });
+  await prisma.wineList.create({
+    data: {
+      venueId: venue.id,
+      version: 1,
+      status: "published",
+      publishedAt: new Date(),
+    },
+  });
+  for (const dish of YOU_BEAUTY_DISHES) {
+    await prisma.dish.create({
+      data: {
+        id: dish.id,
+        venueId: venue.id,
+        name: dish.name,
+        course: dish.course,
+        styleHints: JSON.stringify(dish.hints),
+        sortOrder: dish.sort,
+        active: true,
+      },
+    });
+  }
+  console.log(`Seeded ${venue.name}: 0 wines, ${YOU_BEAUTY_DISHES.length} dishes.`);
+  console.log("Wines are not invented. Import the real CSV from the manager screen.");
+  console.log("Floor PIN 1234 · Manager PIN 2468 — placeholders, not their real PINs.");
+}
+
+async function seedWillow() {
   await prisma.outcome.deleteMany();
   await prisma.recommendationEvent.deleteMany();
   await prisma.availabilityEvent.deleteMany();

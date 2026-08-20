@@ -63,6 +63,8 @@ export type StyleProfile = {
   grapes: string[];
   region: string;
   country: string;
+  /** Light reds and oranges that belong in the fridge, not at room temp. */
+  serveCold: boolean;
 };
 
 export type CatalogSku = {
@@ -199,6 +201,7 @@ export type WineSheet = {
     line: string;
     words: { word: string; gloss: string }[];
     sellLine: string;
+    serveCold: boolean;
   };
 
   /** What it is similar to, on our list and off it. */

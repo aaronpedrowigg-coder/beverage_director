@@ -203,3 +203,58 @@ describe("colour constrains structure", () => {
     expect(sheetForWhite.taste.words.map((word) => word.word)).not.toContain("grippy");
   });
 });
+
+describe("pub-menu pairing hints", () => {
+  it("sends bubbles at fried food and keeps a heavy red away", () => {
+    const bubbles = deriveStyleProfile(offerById("offer-house-white").sku);
+    const sparkling = deriveStyleProfile({
+      ...offerById("offer-house-white").sku,
+      color: "sparkling",
+      grapes: ["Prosecco"],
+      styleTags: ["sparkling"],
+    });
+    const heavy = deriveStyleProfile(offerById("offer-shiraz-86").sku);
+    const schnitzel = {
+      id: "dish-schnitzel",
+      name: "Chicken schnitzel",
+      course: "main",
+      styleHints: ["fried", "rich"],
+    };
+    expect(pairDish(sparkling, schnitzel)?.because).toMatch(/bubbles/i);
+    expect(pairDish(heavy, schnitzel)).toBeNull();
+    expect(bubbles.family).toBe("white");
+  });
+
+  it("wants acid next to citrus and refuses a low-acid white", () => {
+    const racy = deriveStyleProfile(offerById("offer-menetou").sku);
+    const flabby = deriveStyleProfile({
+      ...offerById("offer-house-white").sku,
+      grapes: ["Viognier"],
+      styleTags: [],
+    });
+    const lime = {
+      id: "dish-sorbet",
+      name: "Sorbet",
+      course: "dessert",
+      styleHints: ["citrus"],
+    };
+    expect(pairDish(racy, lime)?.because).toMatch(/lime|acid/i);
+    expect(pairDish(flabby, lime)).toBeNull();
+  });
+
+  it("pairs dry acid or bubbles with olives, not oak", () => {
+    const racy = deriveStyleProfile(offerById("offer-menetou").sku);
+    const oaky = deriveStyleProfile({
+      ...offerById("offer-wrong-vintage").sku,
+      styleTags: ["oaky"],
+    });
+    const olives = {
+      id: "dish-olives",
+      name: "Olives",
+      course: "starter",
+      styleHints: ["salty"],
+    };
+    expect(pairDish(racy, olives)?.score).toBeGreaterThan(0);
+    expect(pairDish(oaky, olives)).toBeNull();
+  });
+});

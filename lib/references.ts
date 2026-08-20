@@ -397,13 +397,19 @@ export const REFERENCES: WineReference[] = [
 const BY_ID = new Map(REFERENCES.map((reference) => [reference.id, reference]));
 
 export function referenceProfile(reference: WineReference): StyleProfile {
+  const production = reference.id === "orange-wine" ? ["skin-contact"] : [];
   return {
     family: reference.family,
     axes: reference.axes,
-    production: reference.id === "orange-wine" ? ["skin-contact"] : [],
+    production,
     grapes: reference.grapes,
     region: reference.region,
     country: reference.country,
+    serveCold:
+      (reference.family === "red" || reference.family === "orange") &&
+      reference.axes.weight <= 2 &&
+      reference.axes.tannin <= 2 &&
+      reference.axes.acid >= 3,
   };
 }
 
